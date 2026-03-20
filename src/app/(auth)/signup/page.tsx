@@ -1,21 +1,26 @@
+// NOTE: For development, disable email confirmation in Supabase Dashboard:
+// Authentication → Providers → Email → Toggle OFF "Confirm email"
+// When disabled, signUp returns a session immediately and the user is sent
+// directly to /projects. When enabled, the user sees a "check your email"
+// screen and must verify before signing in.
+
 'use client'
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { signupSchema, type SignupInput } from '@/lib/validations/daily-log'
+import { mapAuthError } from '@/lib/auth-errors'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
 export default function SignupPage() {
-  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
-  const [serverError, setServerError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false)
 
   const {
     register,
@@ -26,14 +31,15 @@ export default function SignupPage() {
   })
 
   async function onSubmit(values: SignupInput) {
-    setServerError(null)
     const supabase = createClient()
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: values.email,
       password: values.password,
       options: {
         data: {
+          // Picked up by the handle_new_user trigger — do NOT pass role here.
+          // The trigger always bootstraps with 'supervisor'; promotion is admin-only.
           full_name: values.full_name,
         },
         emailRedirectTo: `${window.location.origin}/api/auth/callback`,
@@ -41,27 +47,43 @@ export default function SignupPage() {
     })
 
     if (error) {
-      setServerError(error.message)
+      toast.error(mapAuthError(error.message))
       return
     }
 
-    setSuccess(true)
-    setTimeout(() => router.push('/login'), 3000)
+    if (data.session) {
+      // Email confirmation is disabled → session granted immediately.
+      toast.success('Account created! Welcome to Kalyani CRM.')
+      window.location.href = '/projects'
+    } else {
+      // Email confirmation is enabled → user must verify email first.
+      setAwaitingConfirmation(true)
+    }
   }
 
-  if (success) {
+  if (awaitingConfirmation) {
     return (
       <div className="animate-fade-in text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
-          <svg className="h-7 w-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg
+            className="h-7 w-7 text-green-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-stone-900">Account created!</h2>
+        <h2 className="text-xl font-bold text-stone-900">Check your email</h2>
         <p className="mt-2 text-sm text-stone-500">
-          Check your email to confirm your account, then sign in.
+          We sent a confirmation link to your email address. Click it to activate your account.
         </p>
-        <p className="mt-4 text-xs text-stone-400">Redirecting to login…</p>
+        <p className="mt-6 text-sm">
+          <Link href="/login" className="font-medium text-brand-600 hover:text-brand-500">
+            Back to sign in
+          </Link>
+        </p>
       </div>
     )
   }
@@ -88,6 +110,7 @@ export default function SignupPage() {
           label="Email"
           type="email"
           autoComplete="email"
+          inputMode="email"
           placeholder="you@example.com"
           leftIcon={<Mail className="h-4 w-4" />}
           error={errors.email?.message}
@@ -114,10 +137,6 @@ export default function SignupPage() {
           error={errors.password?.message}
           {...register('password')}
         />
-
-        {serverError && (
-          <div className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600">{serverError}</div>
-        )}
 
         <Button type="submit" className="mt-2 w-full" size="lg" isLoading={isSubmitting}>
           Create Account

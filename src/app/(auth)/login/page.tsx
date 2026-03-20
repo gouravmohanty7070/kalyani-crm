@@ -2,23 +2,24 @@
 
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import { authSchema, type AuthInput } from '@/lib/validations/daily-log'
+import { mapAuthError } from '@/lib/auth-errors'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
 function LoginForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const rawNext = searchParams.get('next') ?? '/projects'
+  // Prevent open redirect — only allow relative paths that don't start with //
   const nextPath = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/projects'
 
   const [showPassword, setShowPassword] = useState(false)
-  const [serverError, setServerError] = useState<string | null>(null)
 
   const {
     register,
@@ -29,7 +30,6 @@ function LoginForm() {
   })
 
   async function onSubmit(values: AuthInput) {
-    setServerError(null)
     const supabase = createClient()
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -38,16 +38,13 @@ function LoginForm() {
     })
 
     if (error) {
-      setServerError(
-        error.message === 'Invalid login credentials'
-          ? 'Incorrect email or password.'
-          : error.message,
-      )
+      toast.error(mapAuthError(error.message))
       return
     }
 
-    router.push(nextPath)
-    router.refresh()
+    // Hard redirect — same reason as sign-out: ensures cookies are fully
+    // flushed and the middleware sees the new session on a fresh request.
+    window.location.href = nextPath
   }
 
   return (
@@ -62,6 +59,7 @@ function LoginForm() {
           label="Email"
           type="email"
           autoComplete="email"
+          inputMode="email"
           placeholder="you@example.com"
           leftIcon={<Mail className="h-4 w-4" />}
           error={errors.email?.message}
@@ -87,12 +85,6 @@ function LoginForm() {
           error={errors.password?.message}
           {...register('password')}
         />
-
-        {serverError && (
-          <div className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600">
-            {serverError}
-          </div>
-        )}
 
         <Button type="submit" className="mt-2 w-full" size="lg" isLoading={isSubmitting}>
           Sign In

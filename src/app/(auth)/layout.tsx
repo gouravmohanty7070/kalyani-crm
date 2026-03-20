@@ -1,11 +1,24 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { HardHat } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
   title: 'Sign In',
 }
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  // Belt-and-suspenders guard — middleware handles this too, but this
+  // prevents any flash of the auth page for already-authenticated users.
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (user) {
+    redirect('/projects')
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50">
       {/* Header */}

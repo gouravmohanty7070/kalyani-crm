@@ -13,11 +13,9 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getInitials } from '@/lib/utils'
 import { useUser } from '@/hooks/use-user'
 import { ROLE_LABELS, ROLE_COLORS } from '@/constants/roles'
-import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import { getInitials } from '@/lib/utils'
 
 const NAV_ITEMS = [
   { label: 'Projects', href: '/projects', icon: Building2 },
@@ -30,12 +28,9 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const pathname = usePathname()
   const { profile } = useUser()
-  const router = useRouter()
 
-  async function handleSignOut() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push('/login')
+  function handleSignOut() {
+    window.location.href = '/api/auth/signout'
   }
 
   return (
