@@ -141,11 +141,9 @@ BEGIN
   WHERE m.id = NEW.milestone_id;
 
   IF v_role = 'supervisor' THEN
-    IF NEW.title IS DISTINCT FROM OLD.title
-       OR NEW.description IS DISTINCT FROM OLD.description
-       OR NEW.sort_order IS DISTINCT FROM OLD.sort_order
-       OR NEW.assigned_to IS DISTINCT FROM OLD.assigned_to
-       OR NEW.milestone_id IS DISTINCT FROM OLD.milestone_id
+    IF to_jsonb(NEW) - ARRAY['status', 'updated_at']
+       IS DISTINCT FROM
+       to_jsonb(OLD) - ARRAY['status', 'updated_at']
     THEN
       RAISE EXCEPTION 'Supervisors can only update task status';
     END IF;

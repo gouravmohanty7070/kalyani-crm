@@ -553,6 +553,15 @@ RETURNS TEXT AS $$
 $$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
 
 -- ============================================================
+-- HELPER: get the current user's global role (avoids RLS recursion)
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_current_user_role()
+RETURNS TEXT AS $$
+  SELECT role::TEXT FROM profiles WHERE id = auth.uid()
+$$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
+
+-- ============================================================
 -- ROW LEVEL SECURITY
 -- ============================================================
 
@@ -582,16 +591,12 @@ CREATE POLICY "Users can view own profile"
 CREATE POLICY "Users can update own profile"
   ON profiles FOR UPDATE
   USING (id = auth.uid())
-  WITH CHECK (id = auth.uid() AND role = (SELECT role FROM profiles WHERE id = auth.uid()));
+  WITH CHECK (id = auth.uid() AND role::TEXT = get_current_user_role());
 
 CREATE POLICY "Owners and PMs can view all profiles"
   ON profiles FOR SELECT
   USING (
-    EXISTS (
-      SELECT 1 FROM profiles p
-      WHERE p.id = auth.uid()
-        AND p.role IN ('owner', 'project_manager')
-    )
+    get_current_user_role() IN ('owner', 'project_manager')
   );
 
 -- -------------------------------------------------------

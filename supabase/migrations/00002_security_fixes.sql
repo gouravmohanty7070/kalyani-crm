@@ -10,7 +10,7 @@ DROP POLICY IF EXISTS "Users can update own profile" ON profiles;
 CREATE POLICY "Users can update own profile"
   ON profiles FOR UPDATE
   USING (id = auth.uid())
-  WITH CHECK (id = auth.uid() AND role = (SELECT role FROM profiles WHERE id = auth.uid()));
+  WITH CHECK (id = auth.uid() AND role::TEXT = get_current_user_role());
 
 -- Fix 2: Reset actual_end when a milestone is reopened.
 -- Previously the CASE never cleared the date on regression;
