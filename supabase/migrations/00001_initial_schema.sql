@@ -90,11 +90,11 @@ BEGIN
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.email),
-    COALESCE((NEW.raw_user_meta_data->>'role')::user_role, 'supervisor')
+    'supervisor'::user_role
   );
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
@@ -327,6 +327,10 @@ CREATE INDEX idx_daily_logs_project_date ON daily_logs(project_id, log_date DESC
 
 CREATE INDEX idx_task_photos_task_id ON task_photos(task_id);
 
+CREATE INDEX idx_purchase_requests_project_id ON purchase_requests(project_id);
+CREATE INDEX idx_attendance_records_daily_log_id ON attendance_records(daily_log_id);
+CREATE INDEX idx_daily_work_entries_daily_log_id ON daily_work_entries(daily_log_id);
+
 -- ============================================================
 -- UPDATED_AT TRIGGER HELPER
 -- ============================================================
@@ -418,7 +422,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER recalculate_milestone_on_task_change
   AFTER INSERT OR UPDATE OF status OR DELETE ON checklist_tasks
@@ -450,7 +454,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER recalculate_block_on_milestone_change
   AFTER UPDATE OF progress_pct ON milestones
@@ -482,7 +486,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER recalculate_project_on_block_change
   AFTER UPDATE OF progress_pct ON blocks
@@ -496,7 +500,7 @@ BEGIN
   VALUES (gen_random_uuid(), NEW.id, NEW.created_by, 'owner');
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER add_creator_to_project_members
   AFTER INSERT ON projects
@@ -529,7 +533,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER enforce_supervisor_task_columns
   BEFORE UPDATE ON checklist_tasks
@@ -546,7 +550,7 @@ RETURNS TEXT AS $$
   WHERE pm.project_id = p_project_id
     AND pm.user_id = auth.uid()
   LIMIT 1;
-$$ LANGUAGE sql SECURITY DEFINER STABLE;
+$$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public;
 
 -- ============================================================
 -- ROW LEVEL SECURITY

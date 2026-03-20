@@ -61,7 +61,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Fix 3: Supervisors may only change task status, not other columns.
 CREATE OR REPLACE FUNCTION enforce_supervisor_task_update()
@@ -87,7 +87,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE OR REPLACE TRIGGER enforce_supervisor_task_columns
   BEFORE UPDATE ON checklist_tasks
