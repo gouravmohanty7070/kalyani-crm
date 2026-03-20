@@ -1,29 +1,46 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/store/auth.store'
 import { createClient } from '@/lib/supabase/client'
 
 export function useUser() {
-  const { profile, isLoading, setProfile, setLoading } = useAuthStore()
+  const { user, profile, isLoading, setUser, setProfile, setLoading } = useAuthStore()
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const supabase = createClient()
 
     async function loadProfile() {
       setLoading(true)
+      setError(null)
+
       const {
-        data: { user },
+        data: { user: authUser },
+        error: userErr,
       } = await supabase.auth.getUser()
 
-      if (!user) {
+      if (userErr || !authUser) {
+        setUser(null)
         setProfile(null)
         return
       }
 
-      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+      setUser(authUser)
 
-      setProfile(data ?? null)
+      const { data, error: profileErr } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', authUser.id)
+        .single()
+
+      if (profileErr) {
+        setError('Failed to load profile.')
+        setProfile(null)
+        return
+      }
+
+      setProfile(data)
     }
 
     loadProfile()
@@ -32,10 +49,13 @@ export function useUser() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_OUT' || !session) {
+        setUser(null)
         setProfile(null)
         return
       }
+
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        setUser(session.user)
         const { data } = await supabase
           .from('profiles')
           .select('*')
@@ -46,7 +66,14 @@ export function useUser() {
     })
 
     return () => subscription.unsubscribe()
-  }, [setProfile, setLoading])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  return { profile, isLoading, role: profile?.role ?? null }
+  return {
+    user,
+    profile,
+    role: profile?.role ?? null,
+    isLoading,
+    error,
+  }
 }
