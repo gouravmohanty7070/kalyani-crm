@@ -50,6 +50,13 @@ export function useRealtime({ table, filter, queryKeys }: UseRealtimeOptions) {
   }, [table, filter, queryKeys, queryClient, supabase])
 }
 
+export function useProjectsListRealtime() {
+  useRealtime({
+    table: 'projects',
+    queryKeys: [['projects']],
+  })
+}
+
 export function useProjectRealtime(projectId: string) {
   useRealtime({
     table: 'checklist_tasks',

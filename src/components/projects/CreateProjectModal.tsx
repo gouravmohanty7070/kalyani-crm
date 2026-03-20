@@ -2,11 +2,12 @@
 
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import toast from 'react-hot-toast'
 import { createProjectSchema, type CreateProjectInput } from '@/lib/validations/project'
 import { useCreateProject } from '@/hooks/use-projects'
 import { useUser } from '@/hooks/use-user'
 import { Modal } from '@/components/ui/Modal'
-import { Input, Select, Textarea } from '@/components/ui/Input'
+import { Input, Select } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
 interface CreateProjectModalProps {
@@ -36,14 +37,14 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
 
   async function onSubmit(values: CreateProjectInput) {
     if (!profile) return
-
-    await createProject.mutateAsync({
-      ...values,
-      created_by: profile.id,
-    })
-
-    reset()
-    onClose()
+    try {
+      await createProject.mutateAsync({ ...values, created_by: profile.id })
+      toast.success('Project created!')
+      reset()
+      onClose()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create project')
+    }
   }
 
   function handleClose() {
@@ -63,12 +64,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
           <Button variant="outline" size="sm" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            form="create-project-form"
-            type="submit"
-            size="sm"
-            isLoading={isSubmitting}
-          >
+          <Button form="create-project-form" type="submit" size="sm" isLoading={isSubmitting}>
             Create Project
           </Button>
         </div>
@@ -128,12 +124,6 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             {...register('status')}
           />
         </div>
-
-        {createProject.error && (
-          <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-            {createProject.error.message}
-          </div>
-        )}
       </form>
     </Modal>
   )
