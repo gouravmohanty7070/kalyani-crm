@@ -90,7 +90,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               <span className="text-stone-700">{formatDate(project.expected_end_date)}</span>
             </div>
           )}
-          {project.budget && (
+          {project.budget != null && (
             <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
               <span className="text-stone-700">{formatCurrency(project.budget)}</span>
             </div>
