@@ -10,6 +10,9 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    base_branches:
+      - main
+      - dev
   path_instructions:
     - path: "src/app/api/**"
       instructions: "Review for input validation, auth checks, proper error handling, and Supabase RLS compliance. Ensure no raw SQL without parameterization."
