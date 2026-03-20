@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Plus, Building2, SlidersHorizontal } from 'lucide-react'
 import { useProjects } from '@/hooks/use-projects'
 import { useUser } from '@/hooks/use-user'
+import { useProjectsListRealtime } from '@/hooks/use-realtime'
 import { canCreateProject } from '@/utils/permissions'
 import { ProjectCard } from '@/components/projects/ProjectCard'
 import { CreateProjectModal } from '@/components/projects/CreateProjectModal'
@@ -28,10 +29,18 @@ const STATUS_FILTERS: { label: string; value: ProjectStatus | 'all' }[] = [
 ]
 
 export default function ProjectsPage() {
-  const { data: projects, isLoading, error } = useProjects()
-  const { role } = useUser()
+  const { data: projects, isLoading: projectsLoading, error } = useProjects()
+  const { role, isLoading: profileLoading, error: profileError } = useUser()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all')
+
+  // Subscribe to projects table — invalidates the query cache on any change
+  useProjectsListRealtime()
+
+  // Treat the page as loading until both the projects query AND user profile are ready.
+  // Without this, canCreateProject(null) fires before the role is known and the
+  // "New Project" button flickers in late.
+  const isLoading = projectsLoading || profileLoading
 
   const filtered = projects?.filter(
     (p) => statusFilter === 'all' || p.status === statusFilter,
@@ -77,7 +86,7 @@ export default function ProjectsPage() {
             {canCreateProject(role) && (
               <Button size="sm" onClick={() => setIsModalOpen(true)}>
                 <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">New Project</span>
+                New Project
               </Button>
             )}
           </div>
@@ -100,7 +109,14 @@ export default function ProjectsPage() {
           ))}
         </div>
 
-        {/* Error */}
+        {/* Profile error */}
+        {profileError && (
+          <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
+            {profileError}
+          </div>
+        )}
+
+        {/* Projects error */}
         {error && (
           <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
             Failed to load projects: {error.message}
@@ -116,7 +132,7 @@ export default function ProjectsPage() {
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty state — only render once BOTH projects and profile are loaded */}
         {!isLoading && !error && (!filtered || filtered.length === 0) && (
           <EmptyState
             icon={<Building2 className="h-7 w-7" />}
@@ -126,7 +142,7 @@ export default function ProjectsPage() {
                 ? 'Try a different status filter.'
                 : canCreateProject(role)
                   ? 'Create your first project to get started.'
-                  : 'You have not been added to any projects yet.'
+                  : 'You have not been added to any projects yet. Ask your project owner to invite you.'
             }
             action={
               canCreateProject(role) && statusFilter === 'all' ? (
