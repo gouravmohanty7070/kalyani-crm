@@ -488,6 +488,20 @@ CREATE TRIGGER recalculate_project_on_block_change
   AFTER UPDATE OF progress_pct ON blocks
   FOR EACH ROW EXECUTE FUNCTION recalculate_project_progress();
 
+-- Auto-insert project creator into project_members as owner
+CREATE OR REPLACE FUNCTION auto_add_project_creator()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO project_members (id, project_id, user_id, role)
+  VALUES (gen_random_uuid(), NEW.id, NEW.created_by, 'owner');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+CREATE TRIGGER add_creator_to_project_members
+  AFTER INSERT ON projects
+  FOR EACH ROW EXECUTE FUNCTION auto_add_project_creator();
+
 -- ============================================================
 -- HELPER FUNCTION: get user role in a project
 -- ============================================================

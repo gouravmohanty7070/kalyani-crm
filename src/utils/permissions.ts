@@ -18,8 +18,8 @@ export function canEdit(role: UserRole | null | undefined): boolean {
   return hasPermission(role, 'canManageTasks')
 }
 
-export function canView(_role: UserRole | null | undefined): boolean {
-  return true
+export function canView(role: UserRole | null | undefined): boolean {
+  return !!role
 }
 
 export function canManageInventory(role: UserRole | null | undefined): boolean {

@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/Button'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const nextPath = searchParams.get('next') ?? '/projects'
+  const rawNext = searchParams.get('next') ?? '/projects'
+  const nextPath = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/projects'
 
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)

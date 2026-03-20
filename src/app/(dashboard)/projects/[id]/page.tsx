@@ -92,7 +92,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           )}
           {project.budget && (
             <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
-              <span className="text-stone-400">₹</span>
               <span className="text-stone-700">{formatCurrency(project.budget)}</span>
             </div>
           )}
