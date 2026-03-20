@@ -1,0 +1,38 @@
+{
+  "name": "Kalyani CRM",
+  "short_name": "Kalyani",
+  "description": "Construction site management CRM",
+  "start_url": "/projects",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#f97316",
+  "orientation": "portrait-primary",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Daily Log",
+      "url": "/daily-log",
+      "description": "Submit today's site report"
+    },
+    {
+      "name": "Projects",
+      "url": "/projects",
+      "description": "View all projects"
+    }
+  ]
+}

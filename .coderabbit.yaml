@@ -1,0 +1,23 @@
+language: "en"
+early_access: false
+reviews:
+  profile: "assertive"
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "src/app/api/**"
+      instructions: "Review for input validation, auth checks, proper error handling, and Supabase RLS compliance. Ensure no raw SQL without parameterization."
+    - path: "src/components/**"
+      instructions: "Review for accessibility, responsive design, proper TypeScript types, and consistent use of the design system."
+    - path: "supabase/migrations/**"
+      instructions: "Review for proper RLS policies, index usage, and backward-compatible migrations."
+    - path: "src/lib/**"
+      instructions: "Review for proper error handling, type safety, and no exposed secrets."
+chat:
+  auto_reply: true
