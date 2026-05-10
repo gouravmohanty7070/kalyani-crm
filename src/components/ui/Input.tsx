@@ -21,7 +21,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-stone-700"
+            className="text-label font-medium text-text-secondary"
           >
             {label}
             {props.required && <span className="ml-0.5 text-red-500">*</span>}
@@ -29,7 +29,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
               {leftIcon}
             </span>
           )}
@@ -37,10 +37,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400',
-              'transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-              'disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500',
-              error && 'border-red-400 focus:border-red-400 focus:ring-red-400/20',
+              'h-10 w-full rounded-lg bg-surface-input px-3 text-sm text-text-primary placeholder:text-text-muted',
+              'transition-all focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+              'disabled:cursor-not-allowed disabled:opacity-60',
+              error && 'ring-2 ring-red-400/40',
               leftIcon && 'pl-9',
               rightIcon && 'pr-9',
               className,
@@ -48,13 +48,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted">
               {rightIcon}
             </span>
           )}
         </div>
         {error && <p className="text-xs text-red-500">{error}</p>}
-        {hint && !error && <p className="text-xs text-stone-500">{hint}</p>}
+        {hint && !error && <p className="text-xs text-text-muted">{hint}</p>}
       </div>
     )
   },
@@ -76,7 +76,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className={cn('flex flex-col gap-1.5', wrapperClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-stone-700">
+          <label htmlFor={inputId} className="text-label font-medium text-text-secondary">
             {label}
             {props.required && <span className="ml-0.5 text-red-500">*</span>}
           </label>
@@ -85,16 +85,16 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            'min-h-[80px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400',
-            'resize-y transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-            'disabled:cursor-not-allowed disabled:bg-stone-50',
-            error && 'border-red-400 focus:border-red-400 focus:ring-red-400/20',
+            'min-h-[80px] w-full rounded-lg bg-surface-input px-3 py-2 text-sm text-text-primary placeholder:text-text-muted',
+            'resize-y transition-all focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+            'disabled:cursor-not-allowed disabled:opacity-60',
+            error && 'ring-2 ring-red-400/40',
             className,
           )}
           {...props}
         />
         {error && <p className="text-xs text-red-500">{error}</p>}
-        {hint && !error && <p className="text-xs text-stone-500">{hint}</p>}
+        {hint && !error && <p className="text-xs text-text-muted">{hint}</p>}
       </div>
     )
   },
@@ -121,7 +121,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className={cn('flex flex-col gap-1.5', wrapperClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-stone-700">
+          <label htmlFor={inputId} className="text-label font-medium text-text-secondary">
             {label}
             {props.required && <span className="ml-0.5 text-red-500">*</span>}
           </label>
@@ -130,10 +130,10 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            'h-10 w-full appearance-none rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900',
-            'transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-            'disabled:cursor-not-allowed disabled:bg-stone-50',
-            error && 'border-red-400',
+            'h-10 w-full appearance-none rounded-lg bg-surface-input px-3 text-sm text-text-primary',
+            'transition-all focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+            'disabled:cursor-not-allowed disabled:opacity-60',
+            error && 'ring-2 ring-red-400/40',
             className,
           )}
           {...props}
@@ -150,7 +150,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
         {error && <p className="text-xs text-red-500">{error}</p>}
-        {hint && !error && <p className="text-xs text-stone-500">{hint}</p>}
+        {hint && !error && <p className="text-xs text-text-muted">{hint}</p>}
       </div>
     )
   },

@@ -10,17 +10,16 @@ import {
   Settings,
   LogOut,
   HardHat,
-  ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getInitials } from '@/lib/utils'
 import { useUser } from '@/hooks/use-user'
-import { ROLE_LABELS, ROLE_COLORS } from '@/constants/roles'
+import { ROLE_LABELS } from '@/constants/roles'
 
 const NAV_ITEMS = [
   { label: 'Projects', href: '/projects', icon: Building2 },
   { label: 'Daily Log', href: '/daily-log', icon: ClipboardList },
-  { label: 'Inventory', href: '/inventory', icon: Package },
+  { label: 'Materials', href: '/inventory', icon: Package },
   { label: 'Reports', href: '/reports', icon: BarChart3 },
   { label: 'Settings', href: '/settings', icon: Settings },
 ]
@@ -29,26 +28,22 @@ export function Sidebar() {
   const pathname = usePathname()
   const { profile } = useUser()
 
-  function handleSignOut() {
-    window.location.href = '/api/auth/signout'
-  }
-
   return (
-    <aside className="flex h-full w-64 flex-col border-r border-stone-200 bg-white">
+    <aside className="flex h-full w-64 flex-col bg-navy">
       {/* Logo */}
-      <div className="flex h-16 items-center gap-3 border-b border-stone-200 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500">
+      <div className="flex h-16 items-center gap-3 px-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cta">
           <HardHat className="h-5 w-5 text-white" />
         </div>
         <div>
-          <p className="text-sm font-bold text-stone-900">Kalyani CRM</p>
-          <p className="text-xs text-stone-500">Construction</p>
+          <p className="text-sm font-bold text-white">Kalyani CRM</p>
+          <p className="text-[11px] text-brand-200">Construction CRM</p>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4">
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
             const isActive = pathname === href || pathname.startsWith(href + '/')
             return (
@@ -58,18 +53,12 @@ export function Sidebar() {
                   className={cn(
                     'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-brand-50 text-brand-600'
-                      : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900',
+                      ? 'bg-cta text-white'
+                      : 'text-white/70 hover:bg-white/10 hover:text-white',
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      'h-4 w-4 shrink-0',
-                      isActive ? 'text-brand-500' : 'text-stone-400 group-hover:text-stone-600',
-                    )}
-                  />
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
                   {label}
-                  {isActive && <ChevronRight className="ml-auto h-3 w-3 text-brand-400" />}
                 </Link>
               </li>
             )
@@ -78,32 +67,27 @@ export function Sidebar() {
       </nav>
 
       {/* User profile */}
-      <div className="border-t border-stone-200 p-3">
+      <div className="border-t border-white/10 p-3">
         {profile && (
-          <div className="flex items-center gap-3 rounded-lg p-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold text-white">
               {getInitials(profile.full_name)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-stone-900">{profile.full_name}</p>
-              <span
-                className={cn(
-                  'inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-                  ROLE_COLORS[profile.role],
-                )}
-              >
+              <p className="truncate text-sm font-medium text-white">{profile.full_name}</p>
+              <p className="text-[11px] text-white/50">
                 {ROLE_LABELS[profile.role]}
-              </span>
+              </p>
             </div>
-            <button
-              onClick={handleSignOut}
-              className="rounded-md p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-600"
-              aria-label="Sign out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
           </div>
         )}
+        <a
+          href="/api/auth/signout"
+          className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/50 transition-colors hover:bg-white/10 hover:text-white/80"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </a>
       </div>
     </aside>
   )

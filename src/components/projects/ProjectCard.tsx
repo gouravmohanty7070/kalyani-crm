@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Calendar, Users, Building2 } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card'
+import { MapPin, ArrowRight, Users, Building2 } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import { ProgressRing, ProgressBar } from '@/components/ui/ProgressRing'
 import { formatDate, formatCurrency } from '@/lib/utils'
@@ -22,77 +21,72 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const blockCount = project.blocks?.length ?? 0
 
   return (
-    <Link href={`/projects/${project.id}`} className="block">
-      <Card hover padding="none" className="overflow-hidden">
-        {/* Top accent bar based on status */}
-        <div
-          className={`h-1 w-full ${
-            project.status === 'active'
-              ? 'bg-blue-400'
-              : project.status === 'completed'
-                ? 'bg-green-400'
-                : project.status === 'on_hold'
-                  ? 'bg-orange-400'
-                  : 'bg-purple-400'
-          }`}
-        />
+    <Link href={`/projects/${project.id}`} className="group block">
+      <div className="rounded-xl bg-surface-card shadow-card transition-shadow duration-200 hover:shadow-card-hover">
+        {/* Header row: progress ring + status badge */}
+        <div className="flex items-start justify-between p-4 pb-0">
+          <ProgressRing value={project.progress_pct} size={52} strokeWidth={4.5} />
+          <StatusBadge status={project.status} dot />
+        </div>
 
-        <div className="p-4">
-          <CardHeader>
-            <div className="min-w-0">
-              <CardTitle className="truncate">{project.name}</CardTitle>
-              {project.client_name && (
-                <p className="mt-0.5 truncate text-xs text-stone-500">{project.client_name}</p>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <ProgressRing value={project.progress_pct} size={44} strokeWidth={4} />
-            </div>
-          </CardHeader>
+        {/* Body */}
+        <div className="px-4 pb-4 pt-3">
+          <h3 className="text-base font-semibold text-text-primary group-hover:text-brand-500 transition-colors">
+            {project.name}
+          </h3>
 
-          <CardContent className="mt-3">
-            <div className="space-y-1.5">
-              {project.location && (
-                <div className="flex items-center gap-1.5 text-xs text-stone-500">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400" />
-                  <span className="truncate">{project.location}</span>
-                </div>
-              )}
-              {project.expected_end_date && (
-                <div className="flex items-center gap-1.5 text-xs text-stone-500">
-                  <Calendar className="h-3.5 w-3.5 shrink-0 text-stone-400" />
-                  <span>Due {formatDate(project.expected_end_date)}</span>
-                </div>
-              )}
-              {project.budget && (
-                <div className="flex items-center gap-1.5 text-xs text-stone-500">
-                  <span className="text-stone-400">₹</span>
-                  <span>{formatCurrency(project.budget)}</span>
-                </div>
-              )}
+          {project.location && (
+            <div className="mt-1.5 flex items-center gap-1.5 text-sm text-text-secondary">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+              <span className="truncate">{project.location}</span>
             </div>
+          )}
 
-            {/* Progress bar */}
+          {/* Metadata */}
+          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
+            {project.client_name && (
+              <div>
+                <p className="text-label text-text-muted">Client</p>
+                <p className="truncate text-sm text-text-primary">{project.client_name}</p>
+              </div>
+            )}
+            {project.expected_end_date && (
+              <div>
+                <p className="text-label text-text-muted">Deadline</p>
+                <p className="text-sm text-text-primary">{formatDate(project.expected_end_date)}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Budget bar */}
+          {project.budget != null && project.budget > 0 && (
             <div className="mt-3">
-              <ProgressBar value={project.progress_pct} showLabel size="sm" />
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-label text-text-muted">Budget</span>
+                <span className="font-medium text-text-primary">{formatCurrency(project.budget)}</span>
+              </div>
+              <ProgressBar value={project.progress_pct} size="sm" className="mt-1" />
             </div>
-          </CardContent>
+          )}
 
-          <CardFooter>
-            <div className="flex items-center gap-3 text-xs text-stone-500">
+          {/* Footer */}
+          <div className="mt-4 flex items-center justify-between border-t border-surface-input pt-3">
+            <div className="flex items-center gap-3 text-xs text-text-muted">
               <span className="flex items-center gap-1">
                 <Building2 className="h-3.5 w-3.5" />
-                {blockCount} block{blockCount !== 1 ? 's' : ''}
+                {blockCount}
               </span>
               <span className="flex items-center gap-1">
                 <Users className="h-3.5 w-3.5" />
-                {memberCount} member{memberCount !== 1 ? 's' : ''}
+                {memberCount}
               </span>
             </div>
-            <StatusBadge status={project.status} dot />
-          </CardFooter>
+            <span className="flex items-center gap-1 text-xs font-medium text-cta opacity-0 transition-opacity group-hover:opacity-100">
+              View Project <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
         </div>
-      </Card>
+      </div>
     </Link>
   )
 }

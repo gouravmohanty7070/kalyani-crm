@@ -9,19 +9,22 @@ interface ProgressRingProps {
   className?: string
   showLabel?: boolean
   labelClassName?: string
-  color?: 'brand' | 'success' | 'warning' | 'danger'
+  color?: 'accent' | 'success' | 'warning' | 'danger' | 'brand'
 }
 
 const COLOR_MAP = {
-  brand: '#f97316',
-  success: '#22c55e',
-  warning: '#eab308',
-  danger: '#ef4444',
+  accent: '#597f6a',
+  brand: '#4078c1',
+  success: '#16a34a',
+  warning: '#d97706',
+  danger: '#dc2626',
 } as const
+
+const TRACK_COLOR = '#E8E4DF'
 
 function getColor(value: number): keyof typeof COLOR_MAP {
   if (value >= 100) return 'success'
-  if (value >= 60) return 'brand'
+  if (value >= 60) return 'accent'
   if (value >= 30) return 'warning'
   return 'danger'
 }
@@ -60,7 +63,7 @@ export function ProgressRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#e7e5e4"
+          stroke={TRACK_COLOR}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -80,7 +83,7 @@ export function ProgressRing({
       </svg>
       {showLabel && (
         <span
-          className={cn('absolute font-semibold text-stone-700 tabular-nums', labelClassName)}
+          className={cn('absolute font-bold text-text-primary tabular-nums', labelClassName)}
           style={{ fontSize }}
         >
           {Math.round(clampedValue)}%
@@ -112,9 +115,10 @@ export function ProgressBar({
     <div className={cn('flex items-center gap-2', className)}>
       <div
         className={cn(
-          'flex-1 overflow-hidden rounded-full bg-stone-200',
+          'flex-1 overflow-hidden rounded-full',
           size === 'sm' ? 'h-1.5' : 'h-2',
         )}
+        style={{ backgroundColor: TRACK_COLOR }}
       >
         <div
           className="h-full rounded-full transition-[width] duration-500 ease-out"
@@ -122,7 +126,7 @@ export function ProgressBar({
         />
       </div>
       {showLabel && (
-        <span className="min-w-[3ch] text-right text-xs font-medium text-stone-600 tabular-nums">
+        <span className="min-w-[3ch] text-right text-xs font-medium text-text-secondary tabular-nums">
           {Math.round(clampedValue)}%
         </span>
       )}
