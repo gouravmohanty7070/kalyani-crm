@@ -3,9 +3,12 @@
 import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Pencil, Trash2, Check, Circle, Loader2 } from 'lucide-react'
+import { GripVertical, Pencil, Trash2, Check, Circle, Loader2, Camera } from 'lucide-react'
 import { useUpdateTaskStatus, useUpdateTask, useDeleteTask } from '@/hooks/use-tasks'
+import { useTaskPhotos } from '@/hooks/use-task-photos'
 import { Button } from '@/components/ui/Button'
+import { TaskPhotoUpload } from './TaskPhotoUpload'
+import { TaskPhotoGallery } from './TaskPhotoGallery'
 import type { TaskRow } from '@/hooks/use-blocks'
 
 const NEXT_STATUS: Record<string, string> = {
@@ -27,6 +30,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
   const updateStatus = useUpdateTaskStatus()
   const updateTask = useUpdateTask()
   const deleteTask = useDeleteTask()
+  const { data: photos } = useTaskPhotos(task.id)
 
   const {
     attributes,
@@ -58,6 +62,8 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
   function handleDelete() {
     deleteTask.mutate(task.id)
   }
+
+  const photoCount = photos?.length ?? 0
 
   if (isEditing) {
     return (
@@ -98,85 +104,99 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className="group flex items-center gap-2.5 border-b border-surface-input/60 px-4 py-2.5 text-sm"
+      className="group border-b border-surface-input/60 px-4 py-2.5 text-sm"
     >
-      {/* Drag handle */}
-      {canEdit && (
-        <button
-          {...attributes}
-          {...listeners}
-          className="cursor-grab touch-none text-text-muted/30 opacity-0 transition-opacity group-hover:opacity-100"
-          aria-label="Drag to reorder"
-        >
-          <GripVertical className="h-4 w-4" />
-        </button>
-      )}
+      <div className="flex items-center gap-2.5">
+        {/* Drag handle */}
+        {canEdit && (
+          <button
+            {...attributes}
+            {...listeners}
+            className="cursor-grab touch-none text-text-muted/30 opacity-0 transition-opacity group-hover:opacity-100"
+            aria-label="Drag to reorder"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+        )}
 
-      {/* Status indicator */}
-      <button
-        onClick={handleStatusCycle}
-        disabled={updateStatus.isPending}
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all"
-        aria-label={`Mark as ${NEXT_STATUS[task.status]}`}
-      >
-        {task.status === 'completed' ? (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-status-completed">
-            <Check className="h-3 w-3 text-white" strokeWidth={3} />
+        {/* Status indicator */}
+        <button
+          onClick={handleStatusCycle}
+          disabled={updateStatus.isPending}
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all"
+          aria-label={`Mark as ${NEXT_STATUS[task.status]}`}
+        >
+          {task.status === 'completed' ? (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-status-completed">
+              <Check className="h-3 w-3 text-white" strokeWidth={3} />
+            </span>
+          ) : task.status === 'ongoing' ? (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500">
+              <Loader2 className="h-3 w-3 text-white" />
+            </span>
+          ) : (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-stone-300 hover:border-brand-400">
+              <Circle className="h-0 w-0" />
+            </span>
+          )}
+        </button>
+
+        {/* Title + description */}
+        <div className="min-w-0 flex-1">
+          <span
+            className={
+              task.status === 'completed'
+                ? 'text-text-muted line-through'
+                : 'text-text-primary'
+            }
+          >
+            {task.title}
           </span>
-        ) : task.status === 'ongoing' ? (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500">
-            <Loader2 className="h-3 w-3 text-white" />
-          </span>
-        ) : (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-stone-300 hover:border-brand-400">
-            <Circle className="h-0 w-0" />
+          {task.description && (
+            <p className="mt-0.5 truncate text-xs text-text-muted">{task.description}</p>
+          )}
+        </div>
+
+        {/* Photo count badge */}
+        {photoCount > 0 && (
+          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-input px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
+            <Camera className="h-2.5 w-2.5" />
+            {photoCount}
           </span>
         )}
-      </button>
 
-      {/* Title + description */}
-      <div className="min-w-0 flex-1">
-        <span
-          className={
-            task.status === 'completed'
-              ? 'text-text-muted line-through'
-              : 'text-text-primary'
-          }
-        >
-          {task.title}
-        </span>
-        {task.description && (
-          <p className="mt-0.5 truncate text-xs text-text-muted">{task.description}</p>
+        {/* Ongoing badge */}
+        {task.status === 'ongoing' && (
+          <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-brand-500">
+            In Progress
+          </span>
+        )}
+
+        {/* Actions */}
+        {canEdit && (
+          <div className="flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+            <TaskPhotoUpload taskId={task.id} />
+            <button
+              onClick={() => { setEditTitle(task.title); setEditDesc(task.description ?? ''); setIsEditing(true) }}
+              className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-text-primary"
+              aria-label="Edit task"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={handleDelete}
+              disabled={deleteTask.isPending}
+              className="rounded p-1 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
+              aria-label="Delete task"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Ongoing badge */}
-      {task.status === 'ongoing' && (
-        <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-brand-500">
-          In Progress
-        </span>
-      )}
-
-      {/* Actions — visible on hover (desktop) */}
-      {canEdit && (
-        <div className="flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
-          <button
-            onClick={() => { setEditTitle(task.title); setEditDesc(task.description ?? ''); setIsEditing(true) }}
-            className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-text-primary"
-            aria-label="Edit task"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
-          <button
-            onClick={handleDelete}
-            disabled={deleteTask.isPending}
-            className="rounded p-1 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
-            aria-label="Delete task"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+      {/* Photo thumbnails */}
+      <TaskPhotoGallery taskId={task.id} canEdit={canEdit} />
     </div>
   )
 }
