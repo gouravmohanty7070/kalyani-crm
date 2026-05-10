@@ -79,7 +79,7 @@ export default function InventoryPage() {
   const { data: blocks } = useQuery({
     queryKey: ['project-blocks-for-inv', selectedProjectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('blocks')
         .select('id, name, milestones(id, name)')
         .eq('project_id', selectedProjectId)
@@ -262,7 +262,7 @@ export default function InventoryPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {transactions.map((tx: any) => (
+                        {transactions.map((tx) => (
                           <tr key={tx.id} className="border-b border-surface-input/50">
                             <td className="px-4 py-3 text-text-muted">
                               {formatDate(tx.created_at, 'dd MMM')}

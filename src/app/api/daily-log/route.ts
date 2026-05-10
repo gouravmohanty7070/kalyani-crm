@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
+import type { UpdateTables } from '@/types/database'
 
 const submitSchema = z.object({
   project_id: z.string().uuid(),
@@ -42,10 +43,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 400 })
   }
 
-  const client = supabase as any
-
-  // Check for existing log for same project+date+user
-  const { data: existing } = await client
+  const { data: existing } = await supabase
     .from('daily_logs')
     .select('id, status')
     .eq('project_id', body.project_id)
@@ -56,7 +54,6 @@ export async function POST(request: NextRequest) {
   let logId: string
 
   if (existing) {
-    // Can only update if current status is 'draft'
     if (existing.status !== 'draft') {
       return NextResponse.json(
         { error: 'This log has already been submitted and cannot be edited.' },
@@ -64,8 +61,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Update existing log
-    const { error: logErr } = await client
+    const { error: logErr } = await supabase
       .from('daily_logs')
       .update({
         weather: body.weather,
@@ -78,12 +74,10 @@ export async function POST(request: NextRequest) {
 
     logId = existing.id
 
-    // Clear old attendance & work entries (cascade won't help here — we need explicit delete)
-    await client.from('attendance_records').delete().eq('daily_log_id', logId)
-    await client.from('daily_work_entries').delete().eq('daily_log_id', logId)
+    await supabase.from('attendance_records').delete().eq('daily_log_id', logId)
+    await supabase.from('daily_work_entries').delete().eq('daily_log_id', logId)
   } else {
-    // Create new log
-    const { data: newLog, error: logErr } = await client
+    const { data: newLog, error: logErr } = await supabase
       .from('daily_logs')
       .insert({
         project_id: body.project_id,
@@ -100,7 +94,6 @@ export async function POST(request: NextRequest) {
     logId = newLog.id
   }
 
-  // Insert attendance records
   if (body.attendance.length > 0) {
     const attendanceRows = body.attendance.map((a) => ({
       daily_log_id: logId,
@@ -109,11 +102,10 @@ export async function POST(request: NextRequest) {
       notes: a.notes ?? null,
     }))
 
-    const { error: attErr } = await client.from('attendance_records').insert(attendanceRows)
+    const { error: attErr } = await supabase.from('attendance_records').insert(attendanceRows)
     if (attErr) return NextResponse.json({ error: attErr.message }, { status: 500 })
   }
 
-  // Insert work entries
   if (body.work_entries.length > 0) {
     const workRows = body.work_entries.map((w) => ({
       daily_log_id: logId,
@@ -122,7 +114,7 @@ export async function POST(request: NextRequest) {
       description: w.description,
     }))
 
-    const { error: weErr } = await client.from('daily_work_entries').insert(workRows)
+    const { error: weErr } = await supabase.from('daily_work_entries').insert(workRows)
     if (weErr) return NextResponse.json({ error: weErr.message }, { status: 500 })
   }
 
@@ -141,10 +133,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
   }
 
-  const client = supabase as any
-
-  // Fetch the log
-  const { data: log, error: logErr } = await client
+  const { data: log, error: logErr } = await supabase
     .from('daily_logs')
     .select('id, status, project_id')
     .eq('id', body.log_id)
@@ -154,7 +143,6 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Log not found' }, { status: 404 })
   }
 
-  // Validate transition
   const allowed: Record<string, string[]> = {
     draft: ['submitted'],
     submitted: ['verified', 'draft'],
@@ -169,7 +157,7 @@ export async function PATCH(request: NextRequest) {
     )
   }
 
-  const updates: Record<string, unknown> = { status: body.status }
+  const updates: UpdateTables<'daily_logs'> = { status: body.status }
 
   if (body.status === 'verified') updates.verified_by = user.id
   if (body.status === 'approved') updates.approved_by = user.id
@@ -178,7 +166,7 @@ export async function PATCH(request: NextRequest) {
     updates.approved_by = null
   }
 
-  const { error: updateErr } = await client
+  const { error: updateErr } = await supabase
     .from('daily_logs')
     .update(updates)
     .eq('id', body.log_id)

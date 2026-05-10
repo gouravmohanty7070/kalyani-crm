@@ -25,7 +25,7 @@ export function useTaskPhotos(taskId: string) {
   return useQuery({
     queryKey: [TASK_PHOTOS_KEY, taskId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('task_photos')
         .select('id, task_id, storage_path, caption, uploaded_by, created_at')
         .eq('task_id', taskId)
@@ -33,7 +33,7 @@ export function useTaskPhotos(taskId: string) {
 
       if (error) throw new Error(error.message)
 
-      const photos: TaskPhoto[] = (data ?? []).map((row: any) => {
+      const photos: TaskPhoto[] = (data ?? []).map((row) => {
         const { data: urlData } = supabase.storage
           .from('task-photos')
           .getPublicUrl(row.storage_path)
@@ -69,7 +69,7 @@ export function useUploadTaskPhoto(taskId: string) {
       if (!result) throw new Error('Failed to upload photo')
 
       const supabase = createClient()
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('task_photos')
         .insert({
           task_id: taskId,
@@ -109,7 +109,7 @@ export function useDeleteTaskPhoto(taskId: string) {
       await deleteTaskPhoto(storagePath)
 
       const supabase = createClient()
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('task_photos')
         .delete()
         .eq('id', photoId)

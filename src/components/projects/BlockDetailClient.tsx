@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useBlock } from '@/hooks/use-blocks'
@@ -22,9 +22,14 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
   const { data: block, isLoading, error } = useBlock(blockId)
   const [milestoneModalOpen, setMilestoneModalOpen] = useState(false)
 
+  const realtimeQueryKeys = useMemo(
+    () => [['blocks', blockId], ['projects', projectId], ['projects']],
+    [blockId, projectId],
+  )
+
   useRealtime({
     table: 'checklist_tasks',
-    queryKeys: [['blocks', blockId], ['projects', projectId], ['projects']],
+    queryKeys: realtimeQueryKeys,
   })
 
   if (isLoading) {
@@ -50,6 +55,9 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
   }
 
   const milestones = [...block.milestones].sort((a, b) => a.sort_order - b.sort_order)
+  const nextMilestoneSortOrder = milestones.length > 0
+    ? Math.max(...milestones.map((m) => m.sort_order ?? 0)) + 1
+    : 0
 
   return (
     <div className="px-4 py-6 lg:px-8">
@@ -115,7 +123,7 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
         isOpen={milestoneModalOpen}
         onClose={() => setMilestoneModalOpen(false)}
         blockId={blockId}
-        nextSortOrder={milestones.length}
+        nextSortOrder={nextMilestoneSortOrder}
       />
     </div>
   )

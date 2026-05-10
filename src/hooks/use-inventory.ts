@@ -75,7 +75,7 @@ export function useProjectInventory(projectId: string) {
   return useQuery({
     queryKey: [INVENTORY_KEY, projectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('project_inventory')
         .select('*, material:materials(*)')
         .eq('project_id', projectId)
@@ -94,7 +94,7 @@ export function useTransactions(projectId: string) {
     queryKey: [TRANSACTIONS_KEY, projectId],
     queryFn: async () => {
       // Fetch all inventory rows for this project, then their transactions
-      const { data: inventoryIds, error: invErr } = await (supabase as any)
+      const { data: inventoryIds, error: invErr } = await supabase
         .from('project_inventory')
         .select('id, material:materials(name)')
         .eq('project_id', projectId)
@@ -102,12 +102,12 @@ export function useTransactions(projectId: string) {
       if (invErr) throw new Error(invErr.message)
       if (!inventoryIds || inventoryIds.length === 0) return []
 
-      const ids = (inventoryIds as any[]).map((i: any) => i.id)
+      const ids = inventoryIds.map((i) => i.id)
       const materialNames = Object.fromEntries(
-        (inventoryIds as any[]).map((i: any) => [i.id, i.material?.name ?? 'Unknown']),
+        inventoryIds.map((i) => [i.id, (i.material as { name: string } | null)?.name ?? 'Unknown']),
       )
 
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('material_transactions')
         .select('*')
         .in('project_inventory_id', ids)
@@ -139,10 +139,7 @@ export function useLogTransaction(projectId: string) {
       notes?: string
       logged_by: string
     }) => {
-      const client = supabase as any
-
-      // Find or create the project_inventory row
-      let { data: invRow } = await client
+      let { data: invRow } = await supabase
         .from('project_inventory')
         .select('id, available_qty, used_qty')
         .eq('project_id', projectId)
@@ -150,7 +147,7 @@ export function useLogTransaction(projectId: string) {
         .maybeSingle()
 
       if (!invRow) {
-        const { data: newInv, error: createErr } = await client
+        const { data: newInv, error: createErr } = await supabase
           .from('project_inventory')
           .insert({ project_id: projectId, material_id: input.material_id })
           .select('id, available_qty, used_qty')
@@ -160,8 +157,7 @@ export function useLogTransaction(projectId: string) {
         invRow = newInv
       }
 
-      // Insert the transaction
-      const { error: txErr } = await client.from('material_transactions').insert({
+      const { error: txErr } = await supabase.from('material_transactions').insert({
         project_inventory_id: invRow.id,
         type: input.type,
         quantity: input.quantity,
@@ -173,7 +169,6 @@ export function useLogTransaction(projectId: string) {
 
       if (txErr) throw new Error(txErr.message)
 
-      // Update inventory quantities based on transaction type
       let available = Number(invRow.available_qty)
       let used = Number(invRow.used_qty)
 
@@ -191,7 +186,7 @@ export function useLogTransaction(projectId: string) {
           break
       }
 
-      const { error: updateErr } = await client
+      const { error: updateErr } = await supabase
         .from('project_inventory')
         .update({ available_qty: available, used_qty: used })
         .eq('id', invRow.id)
@@ -215,7 +210,7 @@ export function usePurchaseRequests(projectId: string) {
   return useQuery({
     queryKey: [PURCHASES_KEY, projectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('purchase_requests')
         .select('*, material:materials(*)')
         .eq('project_id', projectId)
@@ -240,7 +235,7 @@ export function useCreatePurchaseRequest(projectId: string) {
       notes?: string
       requested_by: string
     }) => {
-      const { error } = await (supabase as any).from('purchase_requests').insert({
+      const { error } = await supabase.from('purchase_requests').insert({
         project_id: projectId,
         material_id: input.material_id,
         quantity: input.quantity,
@@ -271,7 +266,7 @@ export function useUpdatePurchaseStatus(projectId: string) {
       status: 'approved' | 'rejected'
       approved_by: string
     }) => {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('purchase_requests')
         .update({ status: input.status, approved_by: input.approved_by })
         .eq('id', input.id)

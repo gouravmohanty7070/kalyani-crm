@@ -6,7 +6,10 @@ export const createProjectSchema = z.object({
   client_name: z.string().max(100).optional().or(z.literal('')),
   start_date: z.string().optional().or(z.literal('')),
   expected_end_date: z.string().optional().or(z.literal('')),
-  budget: z.coerce.number().positive().optional(),
+  budget: z.preprocess(
+    (val) => (val === '' || val === undefined ? undefined : val),
+    z.coerce.number().positive().optional(),
+  ),
   status: z.enum(['planning', 'active', 'on_hold', 'completed']).default('planning'),
 })
 

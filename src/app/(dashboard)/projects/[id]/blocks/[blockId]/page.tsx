@@ -14,7 +14,7 @@ export default async function BlockDetailPage({ params }: BlockDetailPageProps) 
   // Minimal server-side fetch: project name for breadcrumb + user role for permissions.
   // The full block data is fetched client-side for interactivity + realtime.
   const [{ data: project }, { data: { user } }] = await Promise.all([
-    (supabase as any)
+    supabase
       .from('projects')
       .select('id, name, project_members ( user_id, role )')
       .eq('id', projectId)

@@ -32,7 +32,7 @@ export default function SettingsPage() {
   const { data: memberships } = useQuery({
     queryKey: ['my-projects', user?.id],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('project_members')
         .select('id, role, project:projects(id, name, status)')
         .eq('user_id', user!.id)
@@ -51,7 +51,7 @@ export default function SettingsPage() {
     if (!profile) return
     setSaving(true)
 
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from('profiles')
       .update({ full_name: fullName.trim(), phone: phone.trim() || null })
       .eq('id', profile.id)

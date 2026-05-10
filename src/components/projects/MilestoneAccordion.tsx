@@ -70,6 +70,7 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
       {/* Header — click to expand */}
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-surface-input/50"
       >
         {/* Small progress ring */}
@@ -132,7 +133,7 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
           {/* Actions */}
           {canEdit && (
             <div className="border-t border-surface-input bg-surface-card">
-              <AddTaskForm milestoneId={milestone.id} nextSortOrder={tasks.length} />
+              <AddTaskForm milestoneId={milestone.id} nextSortOrder={tasks.length > 0 ? Math.max(...tasks.map((t) => t.sort_order ?? 0)) + 1 : 0} />
               {tasks.length === 0 && (
                 <button
                   onClick={() => deleteMilestone.mutate(milestone.id)}

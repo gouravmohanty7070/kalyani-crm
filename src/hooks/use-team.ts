@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import type { Enums } from '@/types/database'
 
 export const TEAM_KEY = 'team'
 
@@ -24,7 +25,7 @@ export function useTeam(projectId: string) {
   return useQuery({
     queryKey: [TEAM_KEY, projectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('project_members')
         .select('id, role, user_id, profile:profiles(id, full_name, phone, avatar_url)')
         .eq('project_id', projectId)
@@ -41,7 +42,7 @@ export function useAddMember(projectId: string) {
   const supabase = createClient()
 
   return useMutation({
-    mutationFn: async ({ email, role }: { email: string; role: string }) => {
+    mutationFn: async ({ email, role }: { email: string; role: Enums<'user_role'> }) => {
       // 1. Find the user by email — look up auth user via profiles or a direct email match.
       // The profiles table doesn't store email, so we use an RPC or
       // query auth.users indirectly. Since we can't query auth.users directly,
@@ -55,7 +56,7 @@ export function useAddMember(projectId: string) {
       const { userId } = (await res.json()) as { userId: string }
 
       // 2. Check if already a member
-      const { data: existing } = await (supabase as any)
+      const { data: existing } = await supabase
         .from('project_members')
         .select('id')
         .eq('project_id', projectId)
@@ -67,7 +68,7 @@ export function useAddMember(projectId: string) {
       }
 
       // 3. Insert
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('project_members')
         .insert({ project_id: projectId, user_id: userId, role })
 
@@ -88,8 +89,8 @@ export function useUpdateMemberRole(projectId: string) {
   const supabase = createClient()
 
   return useMutation({
-    mutationFn: async ({ memberId, role }: { memberId: string; role: string }) => {
-      const { error } = await (supabase as any)
+    mutationFn: async ({ memberId, role }: { memberId: string; role: Enums<'user_role'> }) => {
+      const { error } = await supabase
         .from('project_members')
         .update({ role })
         .eq('id', memberId)

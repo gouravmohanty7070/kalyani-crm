@@ -11,7 +11,9 @@ import { TaskPhotoUpload } from './TaskPhotoUpload'
 import { TaskPhotoGallery } from './TaskPhotoGallery'
 import type { TaskRow } from '@/hooks/use-blocks'
 
-const NEXT_STATUS: Record<string, string> = {
+type TaskStatus = 'pending' | 'ongoing' | 'completed'
+
+const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   pending: 'ongoing',
   ongoing: 'completed',
   completed: 'pending',
@@ -48,7 +50,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
   }
 
   function handleStatusCycle() {
-    updateStatus.mutate({ taskId: task.id, status: NEXT_STATUS[task.status] })
+    updateStatus.mutate({ taskId: task.id, status: NEXT_STATUS[task.status as TaskStatus] })
   }
 
   function handleSaveEdit() {
@@ -72,6 +74,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           autoFocus
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
+          aria-label="Task title"
           className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm ring-2 ring-brand-500/40 focus:outline-none"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
@@ -82,6 +85,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           value={editDesc}
           onChange={(e) => setEditDesc(e.target.value)}
           placeholder="Description (optional)"
+          aria-label="Task description"
           className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm text-text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500/40"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
@@ -124,7 +128,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           onClick={handleStatusCycle}
           disabled={updateStatus.isPending}
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all"
-          aria-label={`Mark as ${NEXT_STATUS[task.status]}`}
+          aria-label={`Mark as ${NEXT_STATUS[task.status as TaskStatus]}`}
         >
           {task.status === 'completed' ? (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-status-completed">
