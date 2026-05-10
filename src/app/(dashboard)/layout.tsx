@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { MobileNav } from '@/components/layout/MobileNav'
+import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -32,6 +33,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       {/* Mobile bottom nav */}
       <MobileNav />
+
+      <InstallPrompt />
     </div>
   )
 }
