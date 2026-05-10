@@ -35,9 +35,7 @@ export function Modal({
   className,
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLDivElement>(null)
 
-  // Trap focus and handle Escape
   useEffect(() => {
     if (!isOpen) return
 
@@ -58,7 +56,8 @@ export function Modal({
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 0 }}
+      className="sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}
@@ -67,20 +66,20 @@ export function Modal({
       }}
     >
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" />
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)' }} />
 
       {/* Panel */}
       <div
-        ref={dialogRef}
+        style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', maxHeight: '90vh', width: '100%' }}
         className={cn(
-          'relative z-10 w-full animate-slide-up rounded-t-2xl bg-white shadow-card-lg sm:rounded-2xl',
+          'animate-slide-up rounded-t-2xl bg-white shadow-card-lg sm:rounded-2xl',
           SIZE_MAP[size],
           className,
         )}
       >
-        {/* Header */}
+        {/* Header — pinned */}
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 border-b border-stone-100 p-4 sm:p-5">
+          <div style={{ flexShrink: 0 }} className="flex items-start justify-between gap-4 border-b border-stone-100 p-4 sm:p-5">
             <div>
               {title && (
                 <h2 id="modal-title" className="text-base font-semibold text-stone-900">
@@ -97,8 +96,11 @@ export function Modal({
           </div>
         )}
 
-        {/* Body */}
-        <div className={cn('p-4 sm:p-5', !title && !description && 'pt-4')}>
+        {/* Body — scrolls when taller than available space */}
+        <div
+          style={{ flex: '1 1 auto', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}
+          className={cn('p-4 sm:p-5', !title && !description && 'pt-4')}
+        >
           {!title && !description && (
             <Button
               variant="ghost"
@@ -113,9 +115,9 @@ export function Modal({
           {children}
         </div>
 
-        {/* Footer */}
+        {/* Footer — pinned */}
         {footer && (
-          <div className="border-t border-stone-100 p-4 sm:p-5">{footer}</div>
+          <div style={{ flexShrink: 0 }} className="border-t border-stone-100 p-4 sm:p-5">{footer}</div>
         )}
       </div>
     </div>

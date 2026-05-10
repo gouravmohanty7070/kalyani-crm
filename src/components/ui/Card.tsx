@@ -12,7 +12,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-xl border border-stone-200 bg-white shadow-card',
+          'rounded-xl bg-surface-card shadow-card',
           hover && 'cursor-pointer transition-shadow duration-200 hover:shadow-card-hover',
           padding === 'none' && 'p-0',
           padding === 'sm' && 'p-3',
@@ -41,7 +41,7 @@ const CardTitle = forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadin
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-base font-semibold text-stone-900', className)}
+      className={cn('text-base font-semibold text-text-primary', className)}
       {...props}
     />
   ),

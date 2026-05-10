@@ -8,17 +8,18 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-stone-100 text-stone-700',
-        primary: 'bg-brand-100 text-brand-700',
-        success: 'bg-green-100 text-green-700',
-        warning: 'bg-yellow-100 text-yellow-700',
-        danger: 'bg-red-100 text-red-700',
-        info: 'bg-blue-100 text-blue-700',
-        pending: 'bg-yellow-100 text-yellow-700',
-        ongoing: 'bg-blue-100 text-blue-700',
-        completed: 'bg-green-100 text-green-700',
-        'on-hold': 'bg-orange-100 text-orange-700',
-        planning: 'bg-purple-100 text-purple-700',
+        default: 'bg-stone-100 text-stone-600',
+        primary: 'bg-brand-50 text-brand-600',
+        success: 'bg-green-50 text-status-completed',
+        warning: 'bg-amber-50 text-status-on-hold',
+        danger: 'bg-red-50 text-status-delayed',
+        info: 'bg-blue-50 text-brand-500',
+        pending: 'bg-stone-100 text-status-pending',
+        ongoing: 'bg-blue-50 text-brand-500',
+        completed: 'bg-green-50 text-status-completed',
+        'on-hold': 'bg-amber-50 text-status-on-hold',
+        planning: 'bg-violet-50 text-status-planning',
+        active: 'bg-emerald-50 text-status-active',
       },
     },
     defaultVariants: {
@@ -39,13 +40,13 @@ function Badge({ className, variant, dot = false, children, ...props }: BadgePro
       {dot && (
         <span
           className={cn('h-1.5 w-1.5 rounded-full', {
-            'bg-yellow-500': variant === 'pending' || variant === 'warning',
-            'bg-blue-500': variant === 'ongoing' || variant === 'info',
-            'bg-green-500': variant === 'completed' || variant === 'success',
-            'bg-red-500': variant === 'danger',
-            'bg-orange-500': variant === 'on-hold' || variant === 'primary',
-            'bg-purple-500': variant === 'planning',
-            'bg-stone-400': variant === 'default',
+            'bg-stone-400': variant === 'default' || variant === 'pending',
+            'bg-brand-500': variant === 'ongoing' || variant === 'info' || variant === 'primary',
+            'bg-status-completed': variant === 'completed' || variant === 'success',
+            'bg-status-delayed': variant === 'danger',
+            'bg-status-on-hold': variant === 'on-hold' || variant === 'warning',
+            'bg-status-planning': variant === 'planning',
+            'bg-status-active': variant === 'active',
           })}
         />
       )}
@@ -54,14 +55,12 @@ function Badge({ className, variant, dot = false, children, ...props }: BadgePro
   )
 }
 
-// Convenience wrappers
-
 const STATUS_VARIANT_MAP: Record<
   ProjectStatus | MilestoneStatus | TaskStatus,
   VariantProps<typeof badgeVariants>['variant']
 > = {
   planning: 'planning',
-  active: 'ongoing',
+  active: 'active',
   on_hold: 'on-hold',
   completed: 'completed',
   pending: 'pending',
