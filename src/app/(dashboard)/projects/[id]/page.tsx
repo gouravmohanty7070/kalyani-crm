@@ -5,7 +5,8 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { ProgressRing } from '@/components/ui/ProgressRing'
 import { Card } from '@/components/ui/Card'
 import { ProjectActions } from '@/components/projects/ProjectActions'
-import { formatDate, formatCurrency, getInitials } from '@/lib/utils'
+import { TeamSection } from '@/components/projects/TeamSection'
+import { formatDate, formatCurrency } from '@/lib/utils'
 import { MapPin, Calendar, Users, Building2 } from 'lucide-react'
 import Link from 'next/link'
 import type { Tables, Enums } from '@/types/database'
@@ -171,54 +172,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           )}
         </div>
 
-        {/* Team members */}
-        {members.length > 0 && (
-          <div>
-            <h2 className="mb-3 text-sm font-semibold text-stone-700">Team ({members.length})</h2>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {members.map((member) => {
-                const name = member.profile?.full_name ?? 'Unknown'
-                const roleLabel = ROLE_LABELS[member.role] ?? member.role
-                const roleColor = ROLE_COLORS[member.role] ?? 'bg-stone-100 text-stone-600'
-
-                return (
-                  <div
-                    key={member.id}
-                    className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-card"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-                      {getInitials(name)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-stone-900">{name}</p>
-                    </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${roleColor}`}>
-                      {roleLabel}
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        )}
+        {/* Team — interactive client component with add/remove/role-change */}
+        <TeamSection projectId={id} userProjectRole={userProjectRole} />
       </div>
     </>
   )
-}
-
-// Inline role display maps (avoids importing a client-side constant in a server component)
-const ROLE_LABELS: Record<string, string> = {
-  owner: 'Owner',
-  project_manager: 'PM',
-  site_engineer: 'Engineer',
-  site_incharge: 'Incharge',
-  supervisor: 'Supervisor',
-}
-
-const ROLE_COLORS: Record<string, string> = {
-  owner: 'bg-amber-100 text-amber-700',
-  project_manager: 'bg-blue-100 text-blue-700',
-  site_engineer: 'bg-violet-100 text-violet-700',
-  site_incharge: 'bg-cyan-100 text-cyan-700',
-  supervisor: 'bg-stone-100 text-stone-600',
 }
