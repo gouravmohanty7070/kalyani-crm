@@ -14,24 +14,6 @@ const NEXT_STATUS: Record<string, string> = {
   completed: 'pending',
 }
 
-const STATUS_STYLES: Record<string, { ring: string; bg: string; icon: React.ReactNode }> = {
-  pending: {
-    ring: 'border-stone-300',
-    bg: 'bg-white',
-    icon: <Circle className="h-3.5 w-3.5 text-stone-300" />,
-  },
-  ongoing: {
-    ring: 'border-blue-400',
-    bg: 'bg-blue-50',
-    icon: <Loader2 className="h-3.5 w-3.5 text-blue-500" />,
-  },
-  completed: {
-    ring: 'border-green-400',
-    bg: 'bg-green-50',
-    icon: <Check className="h-3.5 w-3.5 text-green-600" />,
-  },
-}
-
 interface TaskChecklistItemProps {
   task: TaskRow
   canEdit: boolean
@@ -61,8 +43,6 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
     opacity: isDragging ? 0.5 : 1,
   }
 
-  const { ring, bg, icon } = STATUS_STYLES[task.status] ?? STATUS_STYLES.pending
-
   function handleStatusCycle() {
     updateStatus.mutate({ taskId: task.id, status: NEXT_STATUS[task.status] })
   }
@@ -81,12 +61,12 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
 
   if (isEditing) {
     return (
-      <div ref={setNodeRef} style={style} className="flex flex-col gap-2 border-b border-stone-50 px-4 py-3">
+      <div ref={setNodeRef} style={style} className="flex flex-col gap-2 border-b border-surface-input px-4 py-3">
         <input
           autoFocus
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
-          className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/30"
+          className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm ring-2 ring-brand-500/40 focus:outline-none"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
             if (e.key === 'Escape') setIsEditing(false)
@@ -96,7 +76,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           value={editDesc}
           onChange={(e) => setEditDesc(e.target.value)}
           placeholder="Description (optional)"
-          className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm text-stone-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/30"
+          className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm text-text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500/40"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
             if (e.key === 'Escape') setIsEditing(false)
@@ -118,28 +98,40 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className="group flex items-center gap-2 border-b border-stone-50 px-4 py-2.5 text-sm"
+      className="group flex items-center gap-2.5 border-b border-surface-input/60 px-4 py-2.5 text-sm"
     >
       {/* Drag handle */}
       {canEdit && (
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none text-stone-300 opacity-0 transition-opacity group-hover:opacity-100"
+          className="cursor-grab touch-none text-text-muted/30 opacity-0 transition-opacity group-hover:opacity-100"
           aria-label="Drag to reorder"
         >
           <GripVertical className="h-4 w-4" />
         </button>
       )}
 
-      {/* Status indicator — click to cycle */}
+      {/* Status indicator */}
       <button
         onClick={handleStatusCycle}
         disabled={updateStatus.isPending}
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${ring} ${bg} transition-colors hover:border-brand-400`}
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all"
         aria-label={`Mark as ${NEXT_STATUS[task.status]}`}
       >
-        {icon}
+        {task.status === 'completed' ? (
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-status-completed">
+            <Check className="h-3 w-3 text-white" strokeWidth={3} />
+          </span>
+        ) : task.status === 'ongoing' ? (
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500">
+            <Loader2 className="h-3 w-3 text-white" />
+          </span>
+        ) : (
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-stone-300 hover:border-brand-400">
+            <Circle className="h-0 w-0" />
+          </span>
+        )}
       </button>
 
       {/* Title + description */}
@@ -147,30 +139,30 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
         <span
           className={
             task.status === 'completed'
-              ? 'text-stone-400 line-through'
-              : 'text-stone-700'
+              ? 'text-text-muted line-through'
+              : 'text-text-primary'
           }
         >
           {task.title}
         </span>
         {task.description && (
-          <p className="mt-0.5 truncate text-xs text-stone-400">{task.description}</p>
+          <p className="mt-0.5 truncate text-xs text-text-muted">{task.description}</p>
         )}
       </div>
 
-      {/* Status badge for ongoing */}
+      {/* Ongoing badge */}
       {task.status === 'ongoing' && (
-        <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-600">
+        <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-brand-500">
           In Progress
         </span>
       )}
 
-      {/* Actions */}
+      {/* Actions — visible on hover (desktop) */}
       {canEdit && (
-        <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
           <button
             onClick={() => { setEditTitle(task.title); setEditDesc(task.description ?? ''); setIsEditing(true) }}
-            className="rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+            className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-text-primary"
             aria-label="Edit task"
           >
             <Pencil className="h-3.5 w-3.5" />
@@ -178,7 +170,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           <button
             onClick={handleDelete}
             disabled={deleteTask.isPending}
-            className="rounded p-1 text-stone-400 hover:bg-red-50 hover:text-red-500"
+            className="rounded p-1 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
             aria-label="Delete task"
           >
             <Trash2 className="h-3.5 w-3.5" />

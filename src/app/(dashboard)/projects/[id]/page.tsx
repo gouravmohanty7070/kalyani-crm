@@ -2,19 +2,20 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Topbar } from '@/components/layout/Topbar'
 import { StatusBadge } from '@/components/ui/Badge'
-import { ProgressRing } from '@/components/ui/ProgressRing'
-import { Card } from '@/components/ui/Card'
+import { ProgressRing, ProgressBar } from '@/components/ui/ProgressRing'
 import { ProjectActions } from '@/components/projects/ProjectActions'
 import { TeamSection } from '@/components/projects/TeamSection'
 import { formatDate, formatCurrency } from '@/lib/utils'
-import { MapPin, Calendar, Users, Building2 } from 'lucide-react'
+import { MapPin, Building2, Users, Calendar, Clock, IndianRupee, Layers } from 'lucide-react'
 import Link from 'next/link'
 import type { Tables, Enums } from '@/types/database'
 import type { ProjectForEdit } from '@/components/projects/EditProjectModal'
 
 interface MilestoneRow {
   id: string
+  name: string
   status: Enums<'milestone_status'>
+  progress_pct: number
 }
 
 interface BlockRow extends Tables<'blocks'> {
@@ -32,6 +33,14 @@ interface ProjectDetailPageProps {
   params: Promise<{ id: string }>
 }
 
+function daysRemaining(endDate: string | null): { value: number; label: string; color: string } | null {
+  if (!endDate) return null
+  const diff = Math.ceil((new Date(endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+  if (diff < 0) return { value: Math.abs(diff), label: `${Math.abs(diff)} Days Overdue`, color: 'text-status-delayed' }
+  if (diff <= 7) return { value: diff, label: `${diff} Days Left`, color: 'text-status-on-hold' }
+  return { value: diff, label: `${diff} Days Remaining`, color: 'text-status-active' }
+}
+
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { id } = await params
   const supabase = await createClient()
@@ -43,7 +52,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       .select(
         `id, name, location, client_name, start_date, expected_end_date, budget, status, progress_pct,
          blocks (id, name, sort_order, progress_pct, project_id, created_at, updated_at,
-           milestones (id, status)
+           milestones (id, name, status, progress_pct)
          ),
          project_members (id, role, user_id,
            profile:profiles (id, full_name, avatar_url)
@@ -63,13 +72,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const blocks = [...(project.blocks ?? [])].sort((a, b) => a.sort_order - b.sort_order)
   const members = project.project_members ?? []
 
-  // Determine the current user's role in this project
   const myMembership = user
     ? members.find((m) => m.user_id === user.id || m.profile?.id === user.id)
     : null
   const userProjectRole = myMembership?.role ?? null
 
-  // Shape the project for client components (serialisable plain object)
   const projectForEdit: ProjectForEdit = {
     id: project.id,
     name: project.name,
@@ -81,24 +88,44 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     status: project.status as ProjectForEdit['status'],
   }
 
+  const timeline = daysRemaining(project.expected_end_date)
+  const activeBlocks = blocks.filter((b) => b.progress_pct > 0 && b.progress_pct < 100).length
+
   return (
     <>
-      <Topbar title={project.name} />
+      <Topbar title="Project Details" />
 
-      <div className="px-4 py-6 lg:px-6">
+      <div className="px-4 py-6 lg:px-8">
+        {/* Breadcrumb */}
+        <nav className="mb-4 flex items-center gap-1.5 text-label text-text-muted">
+          <Link href="/projects" className="hover:text-brand-500 transition-colors">Projects</Link>
+          <span>/</span>
+          <span className="text-text-secondary">{project.name}</span>
+        </nav>
+
         {/* Project header */}
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-stone-900">{project.name}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[1.75rem] font-semibold text-navy">{project.name}</h1>
               <StatusBadge status={project.status} dot />
             </div>
-            {project.client_name && (
-              <p className="mt-1 text-sm text-stone-500">Client: {project.client_name}</p>
-            )}
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-text-secondary">
+              {project.location && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-text-muted" />
+                  {project.location}
+                </span>
+              )}
+              {project.client_name && (
+                <span className="flex items-center gap-1.5">
+                  <Building2 className="h-3.5 w-3.5 text-text-muted" />
+                  {project.client_name}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <ProgressRing value={project.progress_pct} size={56} strokeWidth={5} />
             <ProjectActions
               project={projectForEdit}
               userProjectRole={userProjectRole}
@@ -107,64 +134,133 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           </div>
         </div>
 
-        {/* Meta info */}
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {project.location && (
-            <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
-              <MapPin className="h-4 w-4 shrink-0 text-stone-400" />
-              <span className="truncate text-stone-700">{project.location}</span>
+        {/* KPI Cards */}
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {/* Progress */}
+          <div className="rounded-xl bg-surface-card p-4 shadow-card">
+            <p className="text-label text-text-muted">Progress</p>
+            <div className="mt-2 flex items-end gap-3">
+              <span className="text-2xl font-bold text-text-primary">{Math.round(project.progress_pct)}%</span>
+              <ProgressRing value={project.progress_pct} size={36} strokeWidth={3.5} showLabel={false} />
             </div>
-          )}
-          {project.expected_end_date && (
-            <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
-              <Calendar className="h-4 w-4 shrink-0 text-stone-400" />
-              <span className="text-stone-700">{formatDate(project.expected_end_date)}</span>
-            </div>
-          )}
-          {project.budget != null && (
-            <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
-              <span className="text-stone-700">{formatCurrency(project.budget)}</span>
-            </div>
-          )}
-          <div className="flex items-center gap-2 rounded-lg bg-white p-3 text-sm shadow-card">
-            <Users className="h-4 w-4 shrink-0 text-stone-400" />
-            <span className="text-stone-700">{members.length} members</span>
+            <ProgressBar value={project.progress_pct} size="sm" className="mt-2" />
+          </div>
+
+          {/* Timeline */}
+          <div className="rounded-xl bg-surface-card p-4 shadow-card">
+            <p className="text-label text-text-muted">Timeline</p>
+            {timeline ? (
+              <>
+                <p className={`mt-2 text-2xl font-bold ${timeline.color}`}>{timeline.value}</p>
+                <p className="mt-0.5 text-xs text-text-secondary">{timeline.label}</p>
+              </>
+            ) : (
+              <p className="mt-2 text-2xl font-bold text-text-primary">—</p>
+            )}
+          </div>
+
+          {/* Budget */}
+          <div className="rounded-xl bg-surface-card p-4 shadow-card">
+            <p className="text-label text-text-muted">Budget</p>
+            <p className="mt-2 text-2xl font-bold text-text-primary">
+              {project.budget != null ? formatCurrency(project.budget) : '—'}
+            </p>
+            {project.budget != null && (
+              <p className="mt-0.5 text-xs text-text-secondary">Allocated</p>
+            )}
+          </div>
+
+          {/* Scale */}
+          <div className="rounded-xl bg-surface-card p-4 shadow-card">
+            <p className="text-label text-text-muted">Scale</p>
+            <p className="mt-2 text-2xl font-bold text-text-primary">{blocks.length}</p>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {activeBlocks > 0 ? `${activeBlocks} active` : 'blocks'} &middot; {members.length} members
+            </p>
           </div>
         </div>
 
-        {/* Blocks */}
-        <div className="mb-8">
-          <h2 className="mb-3 text-sm font-semibold text-stone-700">Blocks ({blocks.length})</h2>
+        {/* Tab header */}
+        <div className="mb-5 border-b border-surface-input">
+          <button className="relative px-4 py-2.5 text-sm font-medium text-cta">
+            Blocks & Milestones
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-cta" />
+          </button>
+        </div>
 
+        {/* Blocks */}
+        <div className="mb-10">
           {blocks.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-200 py-10 text-center">
-              <Building2 className="mb-2 h-8 w-8 text-stone-300" />
-              <p className="text-sm font-medium text-stone-500">No blocks yet</p>
-              <p className="mt-1 text-xs text-stone-400">
+            <div className="flex flex-col items-center justify-center rounded-xl bg-surface-card py-12 text-center shadow-card">
+              <Building2 className="mb-2 h-8 w-8 text-text-muted" />
+              <p className="text-sm font-medium text-text-primary">No blocks yet</p>
+              <p className="mt-1 text-xs text-text-muted">
                 Use the &quot;Add Block&quot; button above to get started.
               </p>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {blocks.map((block) => {
                 const totalMilestones = block.milestones?.length ?? 0
                 const completedMilestones =
                   block.milestones?.filter((m) => m.status === 'completed').length ?? 0
+                const previewMilestones = (block.milestones ?? []).slice(0, 4)
 
                 return (
-                  <Link key={block.id} href={`/projects/${id}/blocks/${block.id}`} className="block">
-                    <Card hover padding="md" className="flex items-center gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-600">
-                        {block.name.replace('Block ', '')}
+                  <Link key={block.id} href={`/projects/${id}/blocks/${block.id}`} className="group block">
+                    <div className="overflow-hidden rounded-xl bg-surface-card shadow-card transition-shadow hover:shadow-card-hover">
+                      {/* Navy header strip */}
+                      <div className="flex items-center justify-between bg-navy px-4 py-3">
+                        <div>
+                          <p className="font-semibold text-white">{block.name}</p>
+                          <p className="text-[11px] text-white/60">{totalMilestones} milestones</p>
+                        </div>
+                        <ProgressRing
+                          value={block.progress_pct}
+                          size={36}
+                          strokeWidth={3}
+                          labelClassName="text-white"
+                          color="accent"
+                        />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-stone-900">{block.name}</p>
-                        <p className="text-xs text-stone-500">
-                          {completedMilestones}/{totalMilestones} milestones
-                        </p>
+
+                      {/* Milestone preview */}
+                      <div className="px-4 py-3">
+                        {previewMilestones.length > 0 ? (
+                          <ul className="space-y-2">
+                            {previewMilestones.map((ms) => (
+                              <li key={ms.id} className="flex items-center gap-2 text-sm">
+                                <span
+                                  className={`h-2 w-2 shrink-0 rounded-full ${
+                                    ms.status === 'completed'
+                                      ? 'bg-status-completed'
+                                      : ms.status === 'ongoing'
+                                        ? 'bg-brand-500'
+                                        : 'bg-stone-300'
+                                  }`}
+                                />
+                                <span className="min-w-0 flex-1 truncate text-text-primary">{ms.name}</span>
+                                <span className="shrink-0 text-xs text-text-muted">{Math.round(ms.progress_pct)}%</span>
+                              </li>
+                            ))}
+                            {totalMilestones > 4 && (
+                              <li className="text-xs text-text-muted">+{totalMilestones - 4} more</li>
+                            )}
+                          </ul>
+                        ) : (
+                          <p className="text-xs text-text-muted">No milestones</p>
+                        )}
                       </div>
-                      <ProgressRing value={block.progress_pct} size={40} strokeWidth={3.5} />
-                    </Card>
+
+                      {/* Bottom progress bar */}
+                      <div className="px-4 pb-3">
+                        <div className="flex items-center justify-between text-xs text-text-muted">
+                          <span>{completedMilestones}/{totalMilestones} complete</span>
+                          <span className="font-medium text-text-primary">{Math.round(block.progress_pct)}%</span>
+                        </div>
+                        <ProgressBar value={block.progress_pct} size="sm" className="mt-1" />
+                      </div>
+                    </div>
                   </Link>
                 )
               })}
@@ -172,8 +268,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           )}
         </div>
 
-        {/* Team — interactive client component with add/remove/role-change */}
-        <TeamSection projectId={id} userProjectRole={userProjectRole} />
+        {/* Team Section */}
+        <div>
+          <h2 className="mb-4 text-lg font-semibold text-text-primary">Project Personnel</h2>
+          <TeamSection projectId={id} userProjectRole={userProjectRole} />
+        </div>
       </div>
     </>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, ArrowLeft } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useBlock } from '@/hooks/use-blocks'
 import { useRealtime } from '@/hooks/use-realtime'
@@ -22,7 +22,6 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
   const { data: block, isLoading, error } = useBlock(blockId)
   const [milestoneModalOpen, setMilestoneModalOpen] = useState(false)
 
-  // Live-update when any task in this block changes
   useRealtime({
     table: 'checklist_tasks',
     queryKeys: [['blocks', blockId], ['projects', projectId], ['projects']],
@@ -30,7 +29,7 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
 
   if (isLoading) {
     return (
-      <div className="px-4 py-6 lg:px-6">
+      <div className="px-4 py-6 lg:px-8">
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <CardSkeleton key={i} />
@@ -42,8 +41,8 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
 
   if (error || !block) {
     return (
-      <div className="px-4 py-6 lg:px-6">
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
+      <div className="px-4 py-6 lg:px-8">
+        <div className="rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
           Failed to load block: {error?.message ?? 'Not found'}
         </div>
       </div>
@@ -53,24 +52,29 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
   const milestones = [...block.milestones].sort((a, b) => a.sort_order - b.sort_order)
 
   return (
-    <div className="px-4 py-6 lg:px-6">
-      {/* Breadcrumb + header */}
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <div className="px-4 py-6 lg:px-8">
+      {/* Breadcrumb */}
+      <nav className="mb-4 flex items-center gap-1.5 text-label text-text-muted">
+        <Link href="/projects" className="hover:text-brand-500 transition-colors">Projects</Link>
+        <span>/</span>
+        <Link href={`/projects/${projectId}`} className="hover:text-brand-500 transition-colors">{projectName}</Link>
+        <span>/</span>
+        <span className="text-text-secondary">{block.name}</span>
+      </nav>
+
+      {/* Header */}
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-stone-500">
-            <Link href={`/projects/${projectId}`} className="flex items-center gap-1 hover:text-brand-500">
-              <ArrowLeft className="h-3 w-3" />
-              {projectName}
-            </Link>
-            <span>/</span>
-            <span className="text-stone-700">{block.name}</span>
-          </div>
-          <h1 className="mt-1 text-xl font-bold text-stone-900">{block.name}</h1>
+          <h1 className="text-[1.75rem] font-semibold text-navy">{block.name}</h1>
+          <p className="mt-1 text-sm text-text-secondary">{milestones.length} milestones</p>
         </div>
         <div className="flex items-center gap-3">
-          <ProgressRing value={block.progress_pct} size={56} strokeWidth={5} />
+          <div className="flex items-center gap-2">
+            <ProgressRing value={block.progress_pct} size={52} strokeWidth={4.5} />
+            <span className="hidden text-sm font-medium text-text-secondary sm:block">Complete</span>
+          </div>
           {canEdit && (
-            <Button variant="outline" size="sm" onClick={() => setMilestoneModalOpen(true)}>
+            <Button size="sm" onClick={() => setMilestoneModalOpen(true)}>
               <Plus className="h-4 w-4" />
               Milestone
             </Button>
@@ -80,10 +84,10 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
 
       {/* Milestones */}
       {milestones.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-200 py-10 text-center">
-          <p className="text-sm font-medium text-stone-500">No milestones yet</p>
+        <div className="flex flex-col items-center justify-center rounded-xl bg-surface-card py-12 text-center shadow-card">
+          <p className="text-sm font-medium text-text-primary">No milestones yet</p>
           {canEdit && (
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => setMilestoneModalOpen(true)}>
+            <Button size="sm" className="mt-3" onClick={() => setMilestoneModalOpen(true)}>
               <Plus className="h-4 w-4" />
               Add Milestone
             </Button>
@@ -92,12 +96,21 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
       ) : (
         <div className="space-y-3">
           {milestones.map((milestone) => (
-            <MilestoneAccordion key={milestone.id} milestone={milestone} canEdit={canEdit} />
+            <MilestoneAccordion key={milestone.id} milestone={milestone} canEdit={canEdit} blockName={block.name} />
           ))}
+
+          {canEdit && (
+            <button
+              onClick={() => setMilestoneModalOpen(true)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-200 py-4 text-sm font-medium text-text-muted transition-colors hover:border-cta hover:text-cta"
+            >
+              <Plus className="h-4 w-4" />
+              Add Milestone
+            </button>
+          )}
         </div>
       )}
 
-      {/* Add Milestone Modal */}
       <AddMilestoneModal
         isOpen={milestoneModalOpen}
         onClose={() => setMilestoneModalOpen(false)}

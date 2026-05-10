@@ -10,7 +10,6 @@ import { AddBlockModal } from './AddBlockModal'
 
 interface ProjectActionsProps {
   project: ProjectForEdit
-  /** The current user's role in THIS project (from project_members), or null if not a member */
   userProjectRole: string | null
   blockCount: number
 }
@@ -32,7 +31,6 @@ export function ProjectActions({ project, userProjectRole, blockCount }: Project
       <div className="flex items-center gap-2">
         {canEdit && (
           <Button
-            variant="outline"
             size="sm"
             onClick={() => setAddBlockOpen(true)}
           >
