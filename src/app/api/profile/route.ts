@@ -33,7 +33,7 @@ export async function GET() {
       user.email?.split('@')[0] ??
       'User'
 
-    const { data: created } = await (supabase as any)
+    const { data: created } = await supabase
       .from('profiles')
       .upsert({ id: user.id, full_name: fallbackName, role: 'supervisor' })
       .select()

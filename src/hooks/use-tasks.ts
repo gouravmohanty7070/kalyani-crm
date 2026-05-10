@@ -11,8 +11,8 @@ export function useUpdateTaskStatus() {
   const supabase = createClient()
 
   return useMutation({
-    mutationFn: async ({ taskId, status }: { taskId: string; status: string }) => {
-      const { error } = await (supabase as any)
+    mutationFn: async ({ taskId, status }: { taskId: string; status: 'pending' | 'ongoing' | 'completed' }) => {
+      const { error } = await supabase
         .from('checklist_tasks')
         .update({ status, updated_at: new Date().toISOString() })
         .eq('id', taskId)
@@ -45,7 +45,7 @@ export function useCreateTask() {
       description?: string
       sortOrder: number
     }) => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('checklist_tasks')
         .insert({
           milestone_id: milestoneId,
@@ -84,7 +84,7 @@ export function useUpdateTask() {
       title: string
       description?: string
     }) => {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('checklist_tasks')
         .update({
           title,
@@ -131,15 +131,24 @@ export function useReorderTasks() {
 
   return useMutation({
     mutationFn: async ({ orderedIds }: { orderedIds: string[] }) => {
-      const updates = orderedIds.map((id, index) =>
-        (supabase as any)
-          .from('checklist_tasks')
-          .update({ sort_order: index })
-          .eq('id', id),
+      const results = await Promise.allSettled(
+        orderedIds.map((id, index) =>
+          supabase
+            .from('checklist_tasks')
+            .update({ sort_order: index })
+            .eq('id', id),
+        ),
       )
-      const results = await Promise.all(updates)
-      const failed = results.find((r) => r.error)
-      if (failed?.error) throw new Error(failed.error.message)
+      const failures = results.filter((r) => r.status === 'rejected')
+      if (failures.length > 0) {
+        throw new Error(`Failed to reorder ${failures.length} tasks. Please refresh and try again.`)
+      }
+      const errors = results
+        .filter((r) => r.status === 'fulfilled')
+        .filter((r) => r.value.error)
+      if (errors.length > 0) {
+        throw new Error(`Failed to reorder ${errors.length} tasks. Please refresh and try again.`)
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BLOCKS_KEY] })

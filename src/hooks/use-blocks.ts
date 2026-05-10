@@ -13,7 +13,7 @@ export function useBlock(blockId: string) {
   return useQuery({
     queryKey: [BLOCKS_KEY, blockId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('blocks')
         .select(
           `id, name, sort_order, progress_pct, project_id, created_at, updated_at,
@@ -47,14 +47,15 @@ export function useCreateBlock() {
       blockName: string
       sortOrder: number
     }) => {
-      const { data, error } = await (supabase as any).rpc('create_block_with_defaults', {
+      // @ts-expect-error — create_block_with_defaults is a custom RPC not in generated types
+      const { data, error } = await supabase.rpc('create_block_with_defaults', {
         p_project_id: projectId,
         p_block_name: blockName,
         p_sort_order: sortOrder,
       })
 
       if (error) throw new Error(error.message)
-      return data as string
+      return data as unknown as string
     },
     onSuccess: (_data, variables) => {
       toast.success(`${variables.blockName} added with default milestones!`)

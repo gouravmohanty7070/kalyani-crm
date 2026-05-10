@@ -47,7 +47,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
   const [{ data: { user } }, { data: rawProject, error }] = await Promise.all([
     supabase.auth.getUser(),
-    (supabase as any)
+    supabase
       .from('projects')
       .select(
         `id, name, location, client_name, start_date, expected_end_date, budget, status, progress_pct,

@@ -46,7 +46,7 @@ export function useDailyLog(projectId: string, date: string) {
   return useQuery({
     queryKey: [DAILY_LOGS_KEY, projectId, date],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('daily_logs')
         .select('*, attendance_records(*), daily_work_entries(*)')
         .eq('project_id', projectId)
@@ -66,7 +66,7 @@ export function useDailyLogHistory(projectId: string) {
   return useQuery({
     queryKey: [DAILY_LOGS_KEY, 'history', projectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('daily_logs')
         .select('id, log_date, status, weather, summary, submitted_by, created_at')
         .eq('project_id', projectId)

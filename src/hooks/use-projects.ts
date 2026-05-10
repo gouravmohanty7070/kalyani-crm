@@ -41,8 +41,7 @@ export function useProject(id: string) {
   return useQuery({
     queryKey: [PROJECTS_KEY, id],
     queryFn: async () => {
-      const client = supabase as ReturnType<typeof createClient> & { from: (t: string) => any }
-      const { data, error } = await client
+      const { data, error } = await supabase
         .from('projects')
         .select(
           `
@@ -73,7 +72,7 @@ export function useCreateProject() {
 
   return useMutation({
     mutationFn: async (input: CreateProjectInput & { created_by: string }) => {
-      const { data, error } = await (supabase as any).from('projects').insert(input).select().single()
+      const { data, error } = await supabase.from('projects').insert(input).select().single()
 
       if (error) throw new Error(error.message)
       return data as Project
@@ -92,7 +91,7 @@ export function useUpdateProject() {
     mutationFn: async ({ id, ...input }: Partial<Project> & { id: string }) => {
       // Strip server-managed columns before sending update
       const { updated_at: _u, created_at: _c, created_by: _cb, progress_pct: _p, ...rest } = input
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('projects')
         .update({ ...rest, updated_at: new Date().toISOString() })
         .eq('id', id)

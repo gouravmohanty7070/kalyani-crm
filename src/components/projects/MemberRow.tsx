@@ -3,6 +3,7 @@
 import { X } from 'lucide-react'
 import { getInitials } from '@/lib/utils'
 import { useUpdateMemberRole, useRemoveMember, type TeamMember } from '@/hooks/use-team'
+import type { Enums } from '@/types/database'
 import { ROLE_LABELS, ROLE_COLORS } from '@/constants/roles'
 import type { UserRole } from '@/types/roles'
 
@@ -45,7 +46,7 @@ export function MemberRow({
     !(currentUserRole === 'project_manager' && member.role === 'owner')
 
   function handleRoleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    updateRole.mutate({ memberId: member.id, role: e.target.value })
+    updateRole.mutate({ memberId: member.id, role: e.target.value as Enums<'user_role'> })
   }
 
   function handleRemove() {

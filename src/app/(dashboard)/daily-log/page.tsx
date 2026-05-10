@@ -39,7 +39,7 @@ export default function DailyLogPage() {
   const { data: blocks } = useQuery({
     queryKey: ['project-blocks-for-log', selectedProjectId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('blocks')
         .select('id, name, milestones(id, name)')
         .eq('project_id', selectedProjectId)
@@ -53,10 +53,10 @@ export default function DailyLogPage() {
 
   const userProjectRole = useMemo(() => {
     if (!user || !selectedProjectId || !projects) return null
-    const project = projects.find((p) => p.id === selectedProjectId) as any
+    const project = projects.find((p) => p.id === selectedProjectId)
     if (!project?.project_members) return role
-    const membership = project.project_members.find?.(
-      (m: any) => m.user_id === user.id,
+    const membership = (project.project_members as { user_id?: string; role?: string }[]).find(
+      (m) => m.user_id === user.id,
     )
     return membership?.role ?? role
   }, [user, selectedProjectId, projects, role])

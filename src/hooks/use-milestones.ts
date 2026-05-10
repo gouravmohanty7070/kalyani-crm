@@ -20,7 +20,7 @@ export function useCreateMilestone() {
       name: string
       sortOrder: number
     }) => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('milestones')
         .insert({
           block_id: blockId,

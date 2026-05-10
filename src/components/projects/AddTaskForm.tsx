@@ -48,6 +48,7 @@ export function AddTaskForm({ milestoneId, nextSortOrder }: AddTaskFormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Task title…"
+        aria-label="Task title"
         className="min-w-0 flex-1 rounded-lg bg-surface-input px-3 py-1.5 text-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-500/40"
         onKeyDown={(e) => {
           if (e.key === 'Escape') { setIsOpen(false); setTitle('') }
