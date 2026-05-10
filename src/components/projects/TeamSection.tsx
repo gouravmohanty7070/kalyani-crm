@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { UserPlus, Users } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useTeam } from '@/hooks/use-team'
 import { useUser } from '@/hooks/use-user'
 import { Button } from '@/components/ui/Button'
@@ -11,7 +11,6 @@ import { AddMemberModal } from './AddMemberModal'
 
 interface TeamSectionProps {
   projectId: string
-  /** The current user's role in this project (from project_members) */
   userProjectRole: string | null
 }
 
@@ -25,24 +24,18 @@ export function TeamSection({ projectId, userProjectRole }: TeamSectionProps) {
 
   if (isLoading) {
     return (
-      <div>
-        <h2 className="mb-3 text-sm font-semibold text-stone-700">Team</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <CardSkeleton key={i} />
-          ))}
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <CardSkeleton key={i} />
+        ))}
       </div>
     )
   }
 
   if (error) {
     return (
-      <div>
-        <h2 className="mb-3 text-sm font-semibold text-stone-700">Team</h2>
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
-          Failed to load team: {error.message}
-        </div>
+      <div className="rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
+        Failed to load team: {error.message}
       </div>
     )
   }
@@ -53,24 +46,11 @@ export function TeamSection({ projectId, userProjectRole }: TeamSectionProps) {
   })
 
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-stone-700">
-          <Users className="mr-1.5 inline-block h-4 w-4 text-stone-400" />
-          Team ({sorted.length})
-        </h2>
-        {canManage && (
-          <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
-            <UserPlus className="h-4 w-4" />
-            Add Member
-          </Button>
-        )}
-      </div>
-
+    <>
       {sorted.length === 0 ? (
-        <p className="text-sm text-stone-500">No team members yet.</p>
+        <p className="text-sm text-text-muted">No team members yet.</p>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((member) => (
             <MemberRow
               key={member.id}
@@ -85,11 +65,18 @@ export function TeamSection({ projectId, userProjectRole }: TeamSectionProps) {
         </div>
       )}
 
+      {canManage && (
+        <Button variant="outline" size="sm" className="mt-4" onClick={() => setAddOpen(true)}>
+          <UserPlus className="h-4 w-4" />
+          Add Member
+        </Button>
+      )}
+
       <AddMemberModal
         isOpen={addOpen}
         onClose={() => setAddOpen(false)}
         projectId={projectId}
       />
-    </div>
+    </>
   )
 }

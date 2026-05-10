@@ -19,7 +19,6 @@ interface MemberRowProps {
   canManage: boolean
   isCurrentUser: boolean
   isOwner: boolean
-  /** The current user's role — used to prevent PMs from modifying the owner */
   currentUserRole: string | null
 }
 
@@ -39,8 +38,6 @@ export function MemberRow({
   const roleLabel = ROLE_LABELS[role] ?? member.role
   const roleColor = ROLE_COLORS[role] ?? 'bg-stone-100 text-stone-600'
 
-  // Owner row is immutable. Current user can't remove themselves.
-  // PMs can't modify the owner.
   const canModifyThis =
     canManage &&
     !isOwner &&
@@ -57,30 +54,30 @@ export function MemberRow({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-card">
+    <div className="flex items-center gap-3 rounded-xl bg-surface-card p-3.5 shadow-card">
       {/* Avatar */}
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
         {getInitials(name)}
       </div>
 
       {/* Name */}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-stone-900">
+        <p className="truncate text-sm font-medium text-text-primary">
           {name}
-          {isCurrentUser && <span className="ml-1 text-xs text-stone-400">(you)</span>}
+          {isCurrentUser && <span className="ml-1 text-xs text-text-muted">(you)</span>}
         </p>
         {member.profile?.phone && (
-          <p className="truncate text-xs text-stone-400">{member.profile.phone}</p>
+          <p className="truncate text-xs text-text-muted">{member.profile.phone}</p>
         )}
       </div>
 
-      {/* Role — dropdown if editable, badge otherwise */}
+      {/* Role */}
       {canModifyThis ? (
         <select
           value={member.role}
           onChange={handleRoleChange}
           disabled={updateRole.isPending}
-          className="h-7 rounded border border-stone-200 bg-white px-1.5 text-xs text-stone-700 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/30"
+          className="h-7 rounded-lg border border-surface-input bg-surface-input px-1.5 text-xs text-text-primary focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-500/40"
         >
           {ASSIGNABLE_ROLES.map((r) => (
             <option key={r.value} value={r.value}>
@@ -99,7 +96,7 @@ export function MemberRow({
         <button
           onClick={handleRemove}
           disabled={removeMember.isPending}
-          className="shrink-0 rounded p-1 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
+          className="shrink-0 rounded p-1 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
           aria-label={`Remove ${name}`}
         >
           <X className="h-4 w-4" />
