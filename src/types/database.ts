@@ -7,6 +7,8 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.4"
   }
@@ -442,6 +444,60 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          category: Database["public"]["Enums"]["notification_category"]
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          metadata: Json | null
+          project_id: string | null
+          recipient_id: string
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Insert: {
+          body: string
+          category: Database["public"]["Enums"]["notification_category"]
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          recipient_id: string
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Update: {
+          body?: string
+          category?: Database["public"]["Enums"]["notification_category"]
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          recipient_id?: string
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -674,6 +730,41 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string | null
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string | null
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string | null
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_photos: {
         Row: {
           caption: string | null
@@ -721,9 +812,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_block_with_defaults: {
+        Args: {
+          p_block_name: string
+          p_project_id: string
+          p_sort_order?: number
+        }
+        Returns: string
+      }
+      get_current_user_role: { Args: never; Returns: string }
       get_user_role_in_project: {
         Args: { p_project_id: string }
         Returns: string
+      }
+      notify_project_members: {
+        Args: {
+          p_body: string
+          p_category: Database["public"]["Enums"]["notification_category"]
+          p_metadata?: Json
+          p_project_id: string
+          p_roles: string[]
+          p_title: string
+          p_type: Database["public"]["Enums"]["notification_type"]
+        }
+        Returns: undefined
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
@@ -732,6 +844,29 @@ export type Database = {
       daily_log_status: "draft" | "submitted" | "verified" | "approved"
       material_category: "running" | "reusable"
       milestone_status: "pending" | "ongoing" | "completed"
+      notification_category:
+        | "progress"
+        | "delays"
+        | "materials"
+        | "attendance"
+        | "reports"
+        | "achievements"
+        | "requests"
+      notification_type:
+        | "task_completed"
+        | "milestone_completed"
+        | "block_progress"
+        | "photo_uploaded"
+        | "delay_detected"
+        | "project_delayed"
+        | "low_stock"
+        | "material_issued"
+        | "purchase_request"
+        | "attendance_submitted"
+        | "daily_summary"
+        | "weekly_report"
+        | "project_achievement"
+        | "project_completed"
       project_status: "planning" | "active" | "on_hold" | "completed"
       purchase_status: "pending" | "approved" | "rejected"
       purchase_urgency: "low" | "medium" | "high"
@@ -767,8 +902,8 @@ export type Tables<
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
@@ -876,6 +1011,31 @@ export const Constants = {
       daily_log_status: ["draft", "submitted", "verified", "approved"],
       material_category: ["running", "reusable"],
       milestone_status: ["pending", "ongoing", "completed"],
+      notification_category: [
+        "progress",
+        "delays",
+        "materials",
+        "attendance",
+        "reports",
+        "achievements",
+        "requests",
+      ],
+      notification_type: [
+        "task_completed",
+        "milestone_completed",
+        "block_progress",
+        "photo_uploaded",
+        "delay_detected",
+        "project_delayed",
+        "low_stock",
+        "material_issued",
+        "purchase_request",
+        "attendance_submitted",
+        "daily_summary",
+        "weekly_report",
+        "project_achievement",
+        "project_completed",
+      ],
       project_status: ["planning", "active", "on_hold", "completed"],
       purchase_status: ["pending", "approved", "rejected"],
       purchase_urgency: ["low", "medium", "high"],
@@ -892,9 +1052,5 @@ export const Constants = {
   },
 } as const
 
-// Convenience aliases for shorthand usage
-export type InsertTables<T extends keyof Database["public"]["Tables"]> =
-  Database["public"]["Tables"][T]["Insert"]
-
-export type UpdateTables<T extends keyof Database["public"]["Tables"]> =
-  Database["public"]["Tables"][T]["Update"]
+export type InsertTables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Insert"]
+export type UpdateTables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Update"]
