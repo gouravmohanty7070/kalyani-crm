@@ -7,6 +7,17 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|sw\\.js|workbox-|offline\\.html|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    /*
+     * Only run middleware on app routes.
+     * Explicitly list the routes that need auth checking.
+     */
+    '/',
+    '/projects/:path*',
+    '/daily-log/:path*',
+    '/inventory/:path*',
+    '/reports/:path*',
+    '/settings/:path*',
+    '/login',
+    '/signup',
   ],
 }
