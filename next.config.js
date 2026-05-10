@@ -4,15 +4,40 @@ const withPWA = require('next-pwa')({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
+  fallbacks: {
+    document: '/offline.html',
+  },
   runtimeCaching: [
     {
-      urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+      urlPattern: /^https:\/\/cumcgjfpasswdfkzlxnl\.supabase\.co\/.*/i,
       handler: 'NetworkFirst',
       options: {
-        cacheName: 'supabase-cache',
+        cacheName: 'supabase-api',
         expiration: {
-          maxEntries: 200,
-          maxAgeSeconds: 24 * 60 * 60,
+          maxEntries: 64,
+          maxAgeSeconds: 60 * 60,
+        },
+      },
+    },
+    {
+      urlPattern: /\/_next\/static\/.*/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'static-assets',
+        expiration: {
+          maxEntries: 128,
+          maxAgeSeconds: 60 * 60 * 24 * 30,
+        },
+      },
+    },
+    {
+      urlPattern: /\/_next\/image\?.*/i,
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'next-images',
+        expiration: {
+          maxEntries: 64,
+          maxAgeSeconds: 60 * 60 * 24,
         },
       },
     },

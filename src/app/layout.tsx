@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   },
   description: 'Construction site management CRM for civil projects',
   manifest: '/manifest.json',
+  applicationName: 'Kalyani CRM',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -23,6 +24,12 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
+  },
+  other: {
+    'mobile-web-app-capable': 'yes',
+  },
+  icons: {
+    apple: '/icons/icon-192.png',
   },
 }
 
