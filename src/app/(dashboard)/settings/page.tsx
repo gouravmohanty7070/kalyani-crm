@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Briefcase, Save } from 'lucide-react'
+import { User, Briefcase, Save, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Topbar } from '@/components/layout/Topbar'
-import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useUser } from '@/hooks/use-user'
@@ -22,7 +21,6 @@ export default function SettingsPage() {
   const [phone, setPhone] = useState('')
   const [initialized, setInitialized] = useState(false)
 
-  // Seed the form with existing profile values once loaded
   if (profile && !initialized) {
     setFullName(profile.full_name ?? '')
     setPhone(profile.phone ?? '')
@@ -31,7 +29,6 @@ export default function SettingsPage() {
 
   const supabase = createClient()
 
-  // Fetch projects the user belongs to
   const { data: memberships } = useQuery({
     queryKey: ['my-projects', user?.id],
     queryFn: async () => {
@@ -88,7 +85,7 @@ export default function SettingsPage() {
       <>
         <Topbar title="Settings" />
         <div className="flex h-[calc(100vh-4rem)] items-center justify-center px-4">
-          <p className="text-sm text-stone-500">Unable to load your profile.</p>
+          <p className="text-sm text-text-muted">Unable to load your profile.</p>
         </div>
       </>
     )
@@ -101,19 +98,28 @@ export default function SettingsPage() {
   return (
     <>
       <Topbar title="Settings" />
-      <div className="mx-auto max-w-2xl px-4 py-6 lg:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-[1.75rem] font-semibold text-navy">Settings</h1>
+          <p className="mt-1 text-sm text-text-secondary">Manage your profile and account preferences.</p>
+        </div>
+
         {/* Profile section */}
-        <Card padding="lg" className="mb-6">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
+        <div className="mb-6 rounded-xl bg-surface-card p-6 shadow-card">
+          <h2 className="mb-5 text-label text-text-muted">Profile</h2>
+
+          {/* Avatar + identity */}
+          <div className="mb-6 flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-navy text-xl font-bold text-white">
               {(profile.full_name ?? 'U').charAt(0).toUpperCase()}
             </div>
-            <div>
-              <h2 className="text-lg font-semibold text-stone-900">
+            <div className="min-w-0">
+              <h3 className="text-lg font-semibold text-text-primary">
                 {profile.full_name ?? 'Your Profile'}
-              </h2>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-stone-500">{user?.email}</span>
+              </h3>
+              <div className="mt-0.5 flex items-center gap-2">
+                <span className="text-sm text-text-secondary">{user?.email}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${roleColor}`}>
                   {roleLabel}
                 </span>
@@ -146,17 +152,14 @@ export default function SettingsPage() {
               </Button>
             </div>
           </div>
-        </Card>
+        </div>
 
         {/* Projects membership */}
-        <Card padding="lg">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-700">
-            <Briefcase className="h-4 w-4 text-stone-400" />
-            Your Projects
-          </h2>
+        <div className="rounded-xl bg-surface-card p-6 shadow-card">
+          <h2 className="mb-4 text-label text-text-muted">Your Projects</h2>
 
           {!memberships || memberships.length === 0 ? (
-            <p className="text-sm text-stone-500">You are not a member of any projects yet.</p>
+            <p className="text-sm text-text-muted">You are not a member of any projects yet.</p>
           ) : (
             <div className="space-y-2">
               {memberships.map((m) => {
@@ -169,25 +172,28 @@ export default function SettingsPage() {
                   <a
                     key={m.id}
                     href={`/projects/${m.project.id}`}
-                    className="flex items-center justify-between rounded-lg border border-stone-100 p-3 transition-colors hover:bg-stone-50"
+                    className="flex items-center justify-between rounded-lg bg-surface-page p-3.5 transition-colors hover:bg-surface-input"
                   >
                     <div>
-                      <p className="text-sm font-medium text-stone-900">{m.project.name}</p>
-                      <p className="text-xs capitalize text-stone-400">
+                      <p className="text-sm font-medium text-text-primary">{m.project.name}</p>
+                      <p className="text-xs capitalize text-text-muted">
                         {m.project.status.replace('_', ' ')}
                       </p>
                     </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${mRoleColor}`}
-                    >
-                      {mRoleLabel}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${mRoleColor}`}
+                      >
+                        {mRoleLabel}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-text-muted" />
+                    </div>
                   </a>
                 )
               })}
             </div>
           )}
-        </Card>
+        </div>
       </div>
     </>
   )

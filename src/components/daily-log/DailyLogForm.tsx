@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Trash2, Save, Send } from 'lucide-react'
+import { Plus, Trash2, Save, Send, CloudSun } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea, Select } from '@/components/ui/Input'
-import { Card } from '@/components/ui/Card'
 import { useSubmitDailyLog, type SubmitDailyLogInput } from '@/hooks/use-daily-logs'
 
 const WORKER_TYPES = [
@@ -40,7 +39,6 @@ interface DailyLogFormProps {
   projectId: string
   date: string
   blocks: BlockOption[]
-  /** Pre-fill for editing a draft */
   draft?: {
     weather: string
     summary: string
@@ -132,37 +130,38 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
 
   return (
     <div className="space-y-5">
-      {/* Weather + Summary */}
-      <Card padding="md">
-        <h3 className="mb-3 text-sm font-semibold text-stone-700">General</h3>
+      {/* Site Remarks */}
+      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+        <h3 className="mb-4 text-label text-text-muted">Site Remarks</h3>
         <div className="space-y-3">
           <Input
             label="Weather"
             value={weather}
             onChange={(e) => setWeather(e.target.value)}
             placeholder="e.g. Sunny, 34°C"
+            leftIcon={<CloudSun className="h-4 w-4" />}
           />
           <Textarea
             label="Summary"
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="Brief summary of today's work..."
-            rows={3}
+            rows={4}
           />
         </div>
-      </Card>
+      </div>
 
       {/* Attendance */}
-      <Card padding="md">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-stone-700">Attendance</h3>
-          <Button variant="outline" size="sm" onClick={addAttendanceRow}>
+      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-label text-text-muted">Attendance</h3>
+          <Button variant="ghost" size="sm" onClick={addAttendanceRow}>
             <Plus className="h-3.5 w-3.5" /> Add Row
           </Button>
         </div>
         <div className="space-y-2">
           {attendance.map((row, idx) => (
-            <div key={idx} className="flex items-end gap-2">
+            <div key={idx} className="flex items-end gap-2 rounded-lg bg-surface-page p-3">
               <Select
                 label={idx === 0 ? 'Worker Type' : undefined}
                 options={WORKER_TYPES}
@@ -188,7 +187,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
               {attendance.length > 1 && (
                 <button
                   onClick={() => removeAttendanceRow(idx)}
-                  className="mb-0.5 rounded p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-500"
+                  className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -196,13 +195,13 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
             </div>
           ))}
         </div>
-      </Card>
+      </div>
 
       {/* Work Entries */}
-      <Card padding="md">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-stone-700">Work Done Today</h3>
-          <Button variant="outline" size="sm" onClick={addWorkEntry}>
+      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-label text-text-muted">Work Entries</h3>
+          <Button variant="ghost" size="sm" onClick={addWorkEntry}>
             <Plus className="h-3.5 w-3.5" /> Add Entry
           </Button>
         </div>
@@ -211,7 +210,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
             const milestones = getMilestonesForBlock(entry.block_id)
 
             return (
-              <div key={idx} className="rounded-lg border border-stone-100 p-3">
+              <div key={idx} className="rounded-lg bg-surface-page p-3">
                 <div className="mb-2 flex items-end gap-2">
                   <Select
                     label="Block"
@@ -241,7 +240,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
                   {workEntries.length > 1 && (
                     <button
                       onClick={() => removeWorkEntry(idx)}
-                      className="mb-0.5 rounded p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-500"
+                      className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -257,12 +256,13 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
             )
           })}
         </div>
-      </Card>
+      </div>
 
       {/* Actions */}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <Button
           variant="outline"
+          className="order-2 sm:order-1"
           onClick={() => handleSubmit('draft')}
           isLoading={submitLog.isPending}
           disabled={submitLog.isPending}
@@ -270,6 +270,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
           <Save className="h-4 w-4" /> Save Draft
         </Button>
         <Button
+          className="order-1 sm:order-2"
           onClick={() => handleSubmit('submitted')}
           isLoading={submitLog.isPending}
           disabled={submitLog.isPending}

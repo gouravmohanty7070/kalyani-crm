@@ -32,13 +32,9 @@ export default function DailyLogPage() {
   const [selectedProjectId, setSelectedProjectId] = useState('')
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'))
 
-  // Fetch log for selected project+date
   const { data: log, isLoading: logLoading } = useDailyLog(selectedProjectId, selectedDate)
-
-  // Fetch recent log history for selected project
   const { data: history } = useDailyLogHistory(selectedProjectId)
 
-  // Fetch blocks+milestones for the selected project (needed by the form)
   const supabase = createClient()
   const { data: blocks } = useQuery({
     queryKey: ['project-blocks-for-log', selectedProjectId],
@@ -55,7 +51,6 @@ export default function DailyLogPage() {
     enabled: !!selectedProjectId,
   })
 
-  // Determine user's role in the selected project
   const userProjectRole = useMemo(() => {
     if (!user || !selectedProjectId || !projects) return null
     const project = projects.find((p) => p.id === selectedProjectId) as any
@@ -72,7 +67,7 @@ export default function DailyLogPage() {
     return (
       <>
         <Topbar title="Daily Log" />
-        <div className="px-4 py-6 lg:px-6">
+        <div className="px-4 py-6 lg:px-8">
           <div className="space-y-4">
             <CardSkeleton />
             <CardSkeleton />
@@ -84,7 +79,6 @@ export default function DailyLogPage() {
 
   const projectOptions = (projects ?? []).map((p) => ({ value: p.id, label: p.name }))
 
-  // Determine what to show based on role and log state
   const isSupervisor = userProjectRole === 'supervisor'
   const canSubmit = isSupervisor || userProjectRole === 'site_engineer'
   const showForm = canSubmit && (!log || log.status === 'draft')
@@ -93,9 +87,15 @@ export default function DailyLogPage() {
   return (
     <>
       <Topbar title="Daily Log" />
-      <div className="mx-auto max-w-3xl px-4 py-6 lg:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-[1.75rem] font-semibold text-navy">Daily Site Log</h1>
+          <p className="mt-1 text-sm text-text-secondary">Record attendance, weather, and work progress for the day.</p>
+        </div>
+
         {/* Project + Date selectors */}
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select
             label="Project"
             options={[{ value: '', label: '— Select project —' }, ...projectOptions]}
@@ -148,17 +148,17 @@ export default function DailyLogPage() {
             }
           />
         ) : (
-          <Card padding="md">
-            <p className="text-sm text-stone-500">
+          <div className="rounded-xl bg-surface-card p-5 text-center shadow-card">
+            <p className="text-sm text-text-muted">
               No daily log for this date. Only supervisors and engineers can submit logs.
             </p>
-          </Card>
+          </div>
         )}
 
         {/* Recent history */}
         {selectedProjectId && history && history.length > 0 && (
           <div className="mt-8">
-            <h3 className="mb-3 text-sm font-semibold text-stone-700">Recent Logs</h3>
+            <h3 className="mb-3 text-label text-text-muted">Recent Logs</h3>
             <div className="space-y-2">
               {history.map((h) => {
                 const variant = STATUS_VARIANT_MAP[h.status] ?? 'default'
@@ -166,21 +166,21 @@ export default function DailyLogPage() {
                   <button
                     key={h.id}
                     onClick={() => setSelectedDate(h.log_date)}
-                    className="flex w-full items-center justify-between rounded-lg border border-stone-100 bg-white p-3 text-left transition-colors hover:bg-stone-50"
+                    className="flex w-full items-center justify-between rounded-xl bg-surface-card p-3.5 text-left shadow-card transition-shadow hover:shadow-card-hover"
                   >
                     <div>
-                      <p className="text-sm font-medium text-stone-900">
+                      <p className="text-sm font-medium text-text-primary">
                         {formatDate(h.log_date, 'EEE, dd MMM yyyy')}
                       </p>
                       {h.summary && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-stone-400">{h.summary}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-text-muted">{h.summary}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant={variant} className="capitalize">
                         {h.status}
                       </Badge>
-                      <ChevronRight className="h-4 w-4 text-stone-300" />
+                      <ChevronRight className="h-4 w-4 text-text-muted" />
                     </div>
                   </button>
                 )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import {
   Package,
   ArrowDownToLine,
@@ -8,10 +8,10 @@ import {
   ShoppingCart,
   CheckCircle2,
   XCircle,
+  AlertTriangle,
+  Layers,
 } from 'lucide-react'
 import { Topbar } from '@/components/layout/Topbar'
-import { Card } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Input'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -34,16 +34,29 @@ import { formatDate, formatRelative } from '@/lib/utils'
 
 type Tab = 'stock' | 'transactions' | 'purchases'
 
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'stock', label: 'Stock Levels' },
+  { key: 'transactions', label: 'Transactions' },
+  { key: 'purchases', label: 'Purchase Requests' },
+]
+
 const URGENCY_COLORS: Record<string, string> = {
   low: 'bg-stone-100 text-stone-600',
-  medium: 'bg-yellow-100 text-yellow-700',
-  high: 'bg-red-100 text-red-700',
+  medium: 'bg-amber-50 text-status-on-hold',
+  high: 'bg-red-50 text-status-delayed',
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-yellow-100 text-yellow-700',
-  approved: 'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
+  pending: 'bg-amber-50 text-status-on-hold',
+  approved: 'bg-green-50 text-status-completed',
+  rejected: 'bg-red-50 text-status-delayed',
+}
+
+const TX_TYPE_COLORS: Record<string, string> = {
+  received: 'bg-green-50 text-status-completed',
+  issued: 'bg-blue-50 text-brand-500',
+  returned: 'bg-amber-50 text-status-on-hold',
+  adjusted: 'bg-stone-100 text-text-secondary',
 }
 
 export default function InventoryPage() {
@@ -87,7 +100,7 @@ export default function InventoryPage() {
     return (
       <>
         <Topbar title="Inventory" />
-        <div className="px-4 py-6 lg:px-6">
+        <div className="px-4 py-6 lg:px-8">
           <CardSkeleton />
         </div>
       </>
@@ -96,12 +109,23 @@ export default function InventoryPage() {
 
   const projectOptions = (projects ?? []).map((p) => ({ value: p.id, label: p.name }))
 
+  const criticalCount = (inventory ?? []).filter((item) => {
+    const threshold = item.material.reorder_threshold
+    return threshold && Number(item.available_qty) < threshold
+  }).length
+
   return (
     <>
       <Topbar title="Inventory" />
-      <div className="mx-auto max-w-4xl px-4 py-6 lg:px-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-[1.75rem] font-semibold text-navy">Materials Inventory</h1>
+          <p className="mt-1 text-sm text-text-secondary">Track stock levels, transactions, and purchase requests.</p>
+        </div>
+
         {/* Project selector */}
-        <div className="mb-5">
+        <div className="mb-6">
           <Select
             label="Project"
             options={[{ value: '', label: '— Select project —' }, ...projectOptions]}
@@ -118,34 +142,56 @@ export default function InventoryPage() {
           />
         ) : (
           <>
-            {/* Tab bar */}
-            <div className="mb-4 flex gap-1 rounded-lg bg-stone-100 p-1">
-              {(
-                [
-                  { key: 'stock', label: 'Stock Levels' },
-                  { key: 'transactions', label: 'Transactions' },
-                  { key: 'purchases', label: 'Purchase Requests' },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                    tab === t.key
-                      ? 'bg-white text-stone-900 shadow-sm'
-                      : 'text-stone-500 hover:text-stone-700'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            {/* KPI Summary */}
+            {inventory && inventory.length > 0 && tab === 'stock' && (
+              <div className="mb-5 grid grid-cols-3 gap-3">
+                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                  <p className="text-label text-text-muted">Tracked</p>
+                  <p className="mt-1 text-2xl font-bold text-text-primary">{inventory.length}</p>
+                  <p className="mt-0.5 text-xs text-text-muted">materials</p>
+                </div>
+                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                  <p className="text-label text-text-muted">Critical</p>
+                  <p className={`mt-1 text-2xl font-bold ${criticalCount > 0 ? 'text-status-delayed' : 'text-status-completed'}`}>
+                    {criticalCount}
+                  </p>
+                  <p className="mt-0.5 text-xs text-text-muted">below threshold</p>
+                </div>
+                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                  <p className="text-label text-text-muted">Transactions</p>
+                  <p className="mt-1 text-2xl font-bold text-text-primary">{transactions?.length ?? 0}</p>
+                  <p className="mt-0.5 text-xs text-text-muted">total logged</p>
+                </div>
+              </div>
+            )}
+
+            {/* Tab bar — underline style */}
+            <div className="mb-5 border-b border-surface-input">
+              <div className="flex gap-0">
+                {TABS.map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => setTab(t.key)}
+                    className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
+                      tab === t.key
+                        ? 'text-cta'
+                        : 'text-text-muted hover:text-text-primary'
+                    }`}
+                  >
+                    {t.label}
+                    {tab === t.key && (
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-cta" />
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Stock Levels Tab */}
             {tab === 'stock' && (
               <div>
                 {canManageInventory && (
-                  <div className="mb-4 flex gap-2">
+                  <div className="mb-4 flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -154,7 +200,7 @@ export default function InventoryPage() {
                         setTxFormOpen(true)
                       }}
                     >
-                      <ArrowDownToLine className="h-4 w-4" /> Receive Material
+                      <ArrowDownToLine className="h-4 w-4" /> Receive
                     </Button>
                     <Button
                       variant="outline"
@@ -164,7 +210,7 @@ export default function InventoryPage() {
                         setTxFormOpen(true)
                       }}
                     >
-                      <ArrowUpFromLine className="h-4 w-4" /> Issue Material
+                      <ArrowUpFromLine className="h-4 w-4" /> Issue
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => setPrFormOpen(true)}>
                       <ShoppingCart className="h-4 w-4" /> Purchase Request
@@ -173,18 +219,19 @@ export default function InventoryPage() {
                 )}
 
                 {invLoading ? (
-                  <div className="space-y-2">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <CardSkeleton />
                     <CardSkeleton />
                     <CardSkeleton />
                   </div>
                 ) : !inventory || inventory.length === 0 ? (
-                  <Card padding="md">
-                    <p className="text-sm text-stone-500">
-                      No inventory tracked yet. Use &quot;Receive Material&quot; to add stock.
+                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                    <p className="text-sm text-text-muted">
+                      No inventory tracked yet. Use &quot;Receive&quot; to add stock.
                     </p>
-                  </Card>
+                  </div>
                 ) : (
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {inventory.map((item) => (
                       <StockLevelCard key={item.id} item={item} />
                     ))}
@@ -199,37 +246,39 @@ export default function InventoryPage() {
                 {txLoading ? (
                   <CardSkeleton />
                 ) : !transactions || transactions.length === 0 ? (
-                  <Card padding="md">
-                    <p className="text-sm text-stone-500">No transactions recorded yet.</p>
-                  </Card>
+                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                    <p className="text-sm text-text-muted">No transactions recorded yet.</p>
+                  </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+                  <div className="overflow-x-auto rounded-xl bg-surface-card shadow-card">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-stone-100 bg-stone-50 text-xs text-stone-500">
-                          <th className="px-3 py-2 font-medium">Date</th>
-                          <th className="px-3 py-2 font-medium">Material</th>
-                          <th className="px-3 py-2 font-medium">Type</th>
-                          <th className="px-3 py-2 font-medium">Qty</th>
-                          <th className="px-3 py-2 font-medium">Notes</th>
+                        <tr className="border-b border-surface-input">
+                          <th className="px-4 py-3 text-label font-medium text-text-muted">Date</th>
+                          <th className="px-4 py-3 text-label font-medium text-text-muted">Material</th>
+                          <th className="px-4 py-3 text-label font-medium text-text-muted">Type</th>
+                          <th className="px-4 py-3 text-label font-medium text-text-muted">Qty</th>
+                          <th className="px-4 py-3 text-label font-medium text-text-muted">Notes</th>
                         </tr>
                       </thead>
                       <tbody>
                         {transactions.map((tx: any) => (
-                          <tr key={tx.id} className="border-b border-stone-50">
-                            <td className="px-3 py-2 text-stone-500">
+                          <tr key={tx.id} className="border-b border-surface-input/50">
+                            <td className="px-4 py-3 text-text-muted">
                               {formatDate(tx.created_at, 'dd MMM')}
                             </td>
-                            <td className="px-3 py-2 font-medium text-stone-900">
+                            <td className="px-4 py-3 font-medium text-text-primary">
                               {tx.material_name}
                             </td>
-                            <td className="px-3 py-2">
-                              <span className="capitalize text-stone-600">{tx.type}</span>
+                            <td className="px-4 py-3">
+                              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${TX_TYPE_COLORS[tx.type] ?? ''}`}>
+                                {tx.type}
+                              </span>
                             </td>
-                            <td className="px-3 py-2 font-medium text-stone-900">
+                            <td className="px-4 py-3 font-medium text-text-primary">
                               {Number(tx.quantity)}
                             </td>
-                            <td className="px-3 py-2 text-stone-400">{tx.notes ?? '—'}</td>
+                            <td className="px-4 py-3 text-text-muted">{tx.notes ?? '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -245,32 +294,32 @@ export default function InventoryPage() {
                 {prLoading ? (
                   <CardSkeleton />
                 ) : !purchases || purchases.length === 0 ? (
-                  <Card padding="md">
-                    <p className="text-sm text-stone-500">No purchase requests yet.</p>
-                  </Card>
+                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                    <p className="text-sm text-text-muted">No purchase requests yet.</p>
+                  </div>
                 ) : (
                   <div className="space-y-2">
                     {purchases.map((pr) => (
                       <div
                         key={pr.id}
-                        className="flex items-center gap-3 rounded-lg border border-stone-100 bg-white p-3"
+                        className="flex items-center gap-3 rounded-xl bg-surface-card p-4 shadow-card"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-stone-900">
+                          <p className="text-sm font-medium text-text-primary">
                             {pr.material?.name ?? 'Unknown'}{' '}
-                            <span className="text-stone-400">
+                            <span className="text-text-muted">
                               — {Number(pr.quantity)} {pr.material?.unit}
                             </span>
                           </p>
                           {pr.notes && (
-                            <p className="mt-0.5 text-xs text-stone-400">{pr.notes}</p>
+                            <p className="mt-0.5 text-xs text-text-muted">{pr.notes}</p>
                           )}
-                          <p className="mt-0.5 text-xs text-stone-400">
+                          <p className="mt-0.5 text-xs text-text-muted">
                             {formatRelative(pr.created_at)}
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${URGENCY_COLORS[pr.urgency]}`}
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${URGENCY_COLORS[pr.urgency]}`}
                         >
                           {pr.urgency}
                         </span>
@@ -290,7 +339,7 @@ export default function InventoryPage() {
                                 })
                               }
                               disabled={updatePurchase.isPending}
-                              className="rounded p-1 text-green-500 hover:bg-green-50"
+                              className="rounded-lg p-1.5 text-status-completed transition-colors hover:bg-green-50"
                               title="Approve"
                             >
                               <CheckCircle2 className="h-4 w-4" />
@@ -304,7 +353,7 @@ export default function InventoryPage() {
                                 })
                               }
                               disabled={updatePurchase.isPending}
-                              className="rounded p-1 text-red-500 hover:bg-red-50"
+                              className="rounded-lg p-1.5 text-status-delayed transition-colors hover:bg-red-50"
                               title="Reject"
                             >
                               <XCircle className="h-4 w-4" />

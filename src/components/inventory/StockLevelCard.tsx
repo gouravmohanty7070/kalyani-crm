@@ -1,20 +1,19 @@
 'use client'
 
-import { Badge } from '@/components/ui/Badge'
 import type { InventoryRow } from '@/hooks/use-inventory'
 
 function getStockStatus(
   available: number,
   threshold: number | null,
-): { label: string; color: string } {
+): { label: string; color: string; barColor: string } {
   if (!threshold || threshold === 0) {
-    return { label: 'N/A', color: 'bg-stone-100 text-stone-500' }
+    return { label: 'N/A', color: 'bg-stone-100 text-text-muted', barColor: 'bg-stone-300' }
   }
 
   const ratio = available / threshold
-  if (ratio < 1) return { label: 'Critical', color: 'bg-red-100 text-red-700' }
-  if (ratio < 2) return { label: 'Low', color: 'bg-yellow-100 text-yellow-700' }
-  return { label: 'Sufficient', color: 'bg-green-100 text-green-700' }
+  if (ratio < 1) return { label: 'Critical', color: 'bg-red-50 text-status-delayed', barColor: 'bg-status-delayed' }
+  if (ratio < 2) return { label: 'Low', color: 'bg-amber-50 text-status-on-hold', barColor: 'bg-status-on-hold' }
+  return { label: 'Sufficient', color: 'bg-green-50 text-status-completed', barColor: 'bg-status-completed' }
 }
 
 interface StockLevelCardProps {
@@ -23,30 +22,53 @@ interface StockLevelCardProps {
 
 export function StockLevelCard({ item }: StockLevelCardProps) {
   const { material, available_qty, used_qty } = item
-  const balance = Number(available_qty) - Number(used_qty)
-  const stock = getStockStatus(Number(available_qty), material.reorder_threshold)
+  const available = Number(available_qty)
+  const used = Number(used_qty)
+  const total = available + used
+  const stock = getStockStatus(available, material.reorder_threshold)
+  const barPct = total > 0 ? Math.min(100, (available / total) * 100) : 0
 
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-card">
-      {/* Category badge */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-stone-50 text-xs font-semibold capitalize text-stone-500">
-        {material.category === 'running' ? 'R' : 'T'}
+    <div className="rounded-xl bg-surface-card p-4 shadow-card">
+      {/* Header row */}
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-text-primary">{material.name}</p>
+          <span className="mt-0.5 inline-block rounded-full bg-surface-input px-2 py-0.5 text-[10px] font-medium capitalize text-text-secondary">
+            {material.category}
+          </span>
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${stock.color}`}>
+          {stock.label}
+        </span>
       </div>
 
-      {/* Material info */}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-stone-900">{material.name}</p>
-        <div className="mt-0.5 flex items-center gap-2 text-xs text-stone-500">
-          <span>Avail: {Number(available_qty)} {material.unit}</span>
-          <span className="text-stone-300">|</span>
-          <span>Used: {Number(used_qty)} {material.unit}</span>
+      {/* Stock bar */}
+      <div className="mb-3">
+        <div className="h-2 overflow-hidden rounded-full bg-surface-input">
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ${stock.barColor}`}
+            style={{ width: `${barPct}%` }}
+          />
+        </div>
+        {material.reorder_threshold != null && material.reorder_threshold > 0 && (
+          <p className="mt-1 text-[10px] text-text-muted">
+            Threshold: {material.reorder_threshold} {material.unit}
+          </p>
+        )}
+      </div>
+
+      {/* Metrics */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-label text-text-muted">Available</p>
+          <p className="text-sm font-semibold text-text-primary">{available} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
+        </div>
+        <div>
+          <p className="text-label text-text-muted">Used</p>
+          <p className="text-sm font-semibold text-text-primary">{used} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
         </div>
       </div>
-
-      {/* Stock status */}
-      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${stock.color}`}>
-        {stock.label}
-      </span>
     </div>
   )
 }
