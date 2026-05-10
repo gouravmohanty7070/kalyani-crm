@@ -59,7 +59,7 @@ const CardFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-3', className)}
+      className={cn('mt-4 flex items-center justify-between gap-2 border-t border-surface-input pt-3', className)}
       {...props}
     />
   ),

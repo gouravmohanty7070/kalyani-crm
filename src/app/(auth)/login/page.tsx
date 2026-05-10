@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/Button'
 function LoginForm() {
   const searchParams = useSearchParams()
   const rawNext = searchParams.get('next') ?? '/projects'
-  // Prevent open redirect — only allow relative paths that don't start with //
   const nextPath = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/projects'
 
   const [showPassword, setShowPassword] = useState(false)
@@ -42,16 +41,14 @@ function LoginForm() {
       return
     }
 
-    // Hard redirect — same reason as sign-out: ensures cookies are fully
-    // flushed and the middleware sees the new session on a fresh request.
     window.location.href = nextPath
   }
 
   return (
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-stone-900">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-stone-500">Sign in to your Kalyani CRM account</p>
+        <h1 className="text-2xl font-bold text-navy">Welcome back</h1>
+        <p className="mt-1.5 text-sm text-text-secondary">Sign in to your Kalyani CRM account</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -76,7 +73,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
-              className="text-stone-400 hover:text-stone-600"
+              className="text-text-muted hover:text-text-primary"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -91,9 +88,9 @@ function LoginForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-stone-500">
+      <p className="mt-6 text-center text-sm text-text-secondary">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-500">
+        <Link href="/signup" className="font-medium text-cta hover:text-cta-hover">
           Sign up
         </Link>
       </p>
@@ -103,7 +100,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="animate-pulse h-64 rounded-xl bg-stone-100" />}>
+    <Suspense fallback={<div className="animate-pulse h-64 rounded-xl bg-surface-input" />}>
       <LoginForm />
     </Suspense>
   )

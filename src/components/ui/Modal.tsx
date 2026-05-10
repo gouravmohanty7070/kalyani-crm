@@ -66,28 +66,28 @@ export function Modal({
       }}
     >
       {/* Backdrop */}
-      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)' }} />
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(30,58,95,0.25)', backdropFilter: 'blur(4px)' }} />
 
       {/* Panel */}
       <div
         style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', maxHeight: '90vh', width: '100%' }}
         className={cn(
-          'animate-slide-up rounded-t-2xl bg-white shadow-card-lg sm:rounded-2xl',
+          'animate-slide-up rounded-t-2xl bg-surface-card shadow-card-lg sm:rounded-2xl',
           SIZE_MAP[size],
           className,
         )}
       >
-        {/* Header — pinned */}
+        {/* Header */}
         {(title || description) && (
-          <div style={{ flexShrink: 0 }} className="flex items-start justify-between gap-4 border-b border-stone-100 p-4 sm:p-5">
+          <div style={{ flexShrink: 0 }} className="flex items-start justify-between gap-4 border-b border-surface-input p-4 sm:p-5">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-base font-semibold text-stone-900">
+                <h2 id="modal-title" className="text-base font-semibold text-text-primary">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="mt-1 text-sm text-stone-500">{description}</p>
+                <p className="mt-1 text-sm text-text-secondary">{description}</p>
               )}
             </div>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close modal">
@@ -96,7 +96,7 @@ export function Modal({
           </div>
         )}
 
-        {/* Body — scrolls when taller than available space */}
+        {/* Body */}
         <div
           style={{ flex: '1 1 auto', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}
           className={cn('p-4 sm:p-5', !title && !description && 'pt-4')}
@@ -115,9 +115,9 @@ export function Modal({
           {children}
         </div>
 
-        {/* Footer — pinned */}
+        {/* Footer */}
         {footer && (
-          <div style={{ flexShrink: 0 }} className="border-t border-stone-100 p-4 sm:p-5">{footer}</div>
+          <div style={{ flexShrink: 0 }} className="border-t border-surface-input p-4 sm:p-5">{footer}</div>
         )}
       </div>
     </div>

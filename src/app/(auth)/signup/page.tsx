@@ -38,8 +38,6 @@ export default function SignupPage() {
       password: values.password,
       options: {
         data: {
-          // Picked up by the handle_new_user trigger — do NOT pass role here.
-          // The trigger always bootstraps with 'supervisor'; promotion is admin-only.
           full_name: values.full_name,
         },
         emailRedirectTo: `${window.location.origin}/api/auth/callback`,
@@ -52,11 +50,9 @@ export default function SignupPage() {
     }
 
     if (data.session) {
-      // Email confirmation is disabled → session granted immediately.
       toast.success('Account created! Welcome to Kalyani CRM.')
       window.location.href = '/projects'
     } else {
-      // Email confirmation is enabled → user must verify email first.
       setAwaitingConfirmation(true)
     }
   }
@@ -66,7 +62,7 @@ export default function SignupPage() {
       <div className="animate-fade-in text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
           <svg
-            className="h-7 w-7 text-green-600"
+            className="h-7 w-7 text-status-completed"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -75,12 +71,12 @@ export default function SignupPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-stone-900">Check your email</h2>
-        <p className="mt-2 text-sm text-stone-500">
+        <h2 className="text-xl font-bold text-navy">Check your email</h2>
+        <p className="mt-2 text-sm text-text-secondary">
           We sent a confirmation link to your email address. Click it to activate your account.
         </p>
         <p className="mt-6 text-sm">
-          <Link href="/login" className="font-medium text-brand-600 hover:text-brand-500">
+          <Link href="/login" className="font-medium text-cta hover:text-cta-hover">
             Back to sign in
           </Link>
         </p>
@@ -91,8 +87,8 @@ export default function SignupPage() {
   return (
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-stone-900">Create account</h1>
-        <p className="mt-1.5 text-sm text-stone-500">Join Kalyani CRM to manage your projects</p>
+        <h1 className="text-2xl font-bold text-navy">Create account</h1>
+        <p className="mt-1.5 text-sm text-text-secondary">Join Kalyani CRM to manage your projects</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -127,7 +123,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
-              className="text-stone-400 hover:text-stone-600"
+              className="text-text-muted hover:text-text-primary"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -143,9 +139,9 @@ export default function SignupPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-stone-500">
+      <p className="mt-6 text-center text-sm text-text-secondary">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-500">
+        <Link href="/login" className="font-medium text-cta hover:text-cta-hover">
           Sign in
         </Link>
       </p>
