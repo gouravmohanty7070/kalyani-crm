@@ -1,0 +1,79 @@
+'use client'
+
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Package,
+  Users,
+  BarChart3,
+  Trophy,
+  ShoppingCart,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { Notification } from '@/hooks/use-notifications'
+
+const CATEGORY_CONFIG: Record<
+  string,
+  { icon: React.ElementType; className: string }
+> = {
+  progress: { icon: CheckCircle2, className: 'text-status-completed bg-green-50' },
+  delays: { icon: AlertTriangle, className: 'text-status-delayed bg-red-50' },
+  materials: { icon: Package, className: 'text-status-on-hold bg-amber-50' },
+  attendance: { icon: Users, className: 'text-brand-600 bg-brand-50' },
+  reports: { icon: BarChart3, className: 'text-brand-500 bg-brand-50' },
+  achievements: { icon: Trophy, className: 'text-cta bg-cta-light' },
+  requests: { icon: ShoppingCart, className: 'text-status-on-hold bg-amber-50' },
+}
+
+function relativeTime(dateStr: string): string {
+  const now = Date.now()
+  const then = new Date(dateStr).getTime()
+  const diffMs = now - then
+  const diffMin = Math.floor(diffMs / 60_000)
+
+  if (diffMin < 1) return 'just now'
+  if (diffMin < 60) return `${diffMin}m ago`
+  const diffHr = Math.floor(diffMin / 60)
+  if (diffHr < 24) return `${diffHr}h ago`
+  const diffDay = Math.floor(diffHr / 24)
+  if (diffDay === 1) return 'Yesterday'
+  if (diffDay < 7) return `${diffDay}d ago`
+  return new Date(dateStr).toLocaleDateString()
+}
+
+interface NotificationItemProps {
+  notification: Notification
+  onClick?: () => void
+}
+
+export function NotificationItem({ notification, onClick }: NotificationItemProps) {
+  const config = CATEGORY_CONFIG[notification.category] ?? CATEGORY_CONFIG.progress
+  const Icon = config.icon
+
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-input/50',
+        !notification.is_read && 'bg-cta-light/30',
+      )}
+    >
+      {!notification.is_read && (
+        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-cta" />
+      )}
+      {notification.is_read && <span className="mt-2 h-2 w-2 shrink-0" />}
+
+      <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', config.className)}>
+        <Icon className="h-4 w-4" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className={cn('truncate text-sm', !notification.is_read ? 'font-semibold text-text-primary' : 'font-medium text-text-primary')}>
+          {notification.title}
+        </p>
+        <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">{notification.body}</p>
+        <p className="mt-1 text-[11px] text-text-muted">{relativeTime(notification.created_at)}</p>
+      </div>
+    </button>
+  )
+}
