@@ -47,7 +47,6 @@ export function useCreateBlock() {
       blockName: string
       sortOrder: number
     }) => {
-      // @ts-expect-error — create_block_with_defaults is a custom RPC not in generated types
       const { data, error } = await supabase.rpc('create_block_with_defaults', {
         p_project_id: projectId,
         p_block_name: blockName,

@@ -37,7 +37,6 @@ export function AddBlockModal({ isOpen, onClose, projectId, nextSortOrder }: Add
 
   async function onSubmit(values: AddBlockInput) {
     const supabase = createClient()
-    // @ts-expect-error — create_block_with_defaults is a custom RPC not in generated types
     const { error } = await supabase.rpc('create_block_with_defaults', {
       p_project_id: projectId,
       p_block_name: values.name,
