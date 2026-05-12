@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Download, X } from 'lucide-react'
+import Image from 'next/image'
+import { X } from 'lucide-react'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -66,9 +67,13 @@ export function InstallPrompt() {
   return (
     <div className="fixed bottom-20 left-4 right-4 z-50 animate-slide-up lg:bottom-6 lg:left-auto lg:right-6 lg:max-w-sm">
       <div className="flex items-center gap-3 rounded-xl bg-surface-container inner-glow p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg architectural-gradient">
-          <Download className="h-5 w-5 text-background" />
-        </div>
+        <Image
+          src="/logo.png"
+          alt="Kalyani CRM"
+          width={40}
+          height={40}
+          className="shrink-0 rounded-lg"
+        />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-on-surface">Install Kalyani CRM</p>
           <p className="text-xs text-muted">Quick access from your home screen</p>

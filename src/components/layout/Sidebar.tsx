@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
   Building2,
@@ -9,7 +10,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  HardHat,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getInitials } from '@/lib/utils'
@@ -31,12 +31,16 @@ export function Sidebar() {
   return (
     <aside className="flex h-full w-64 flex-col bg-surface-container">
       <div className="flex h-16 items-center gap-3 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl architectural-gradient">
-          <HardHat className="h-5 w-5 text-background" />
-        </div>
+        <Image
+          src="/logo.png"
+          alt="Kalyani CRM"
+          width={40}
+          height={40}
+          className="rounded-lg"
+        />
         <div>
           <p className="font-headline text-sm font-bold text-primary">Kalyani CRM</p>
-          <p className="text-[11px] text-muted">Construction CRM</p>
+          <p className="text-[11px] text-muted">Construction Management</p>
         </div>
       </div>
 
