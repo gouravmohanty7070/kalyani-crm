@@ -12,8 +12,8 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-xl bg-surface-card shadow-card',
-          hover && 'cursor-pointer transition-shadow duration-200 hover:shadow-card-hover',
+          'rounded-xl bg-surface-card inner-glow',
+          hover && 'cursor-pointer transition-colors duration-200 hover:bg-surface-container-high',
           padding === 'none' && 'p-0',
           padding === 'sm' && 'p-3',
           padding === 'md' && 'p-4',
@@ -41,7 +41,7 @@ const CardTitle = forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadin
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-base font-semibold text-text-primary', className)}
+      className={cn('text-base font-semibold text-on-surface', className)}
       {...props}
     />
   ),
@@ -59,7 +59,7 @@ const CardFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('mt-4 flex items-center justify-between gap-2 border-t border-surface-input pt-3', className)}
+      className={cn('mt-4 flex items-center justify-between gap-2 border-t border-[rgba(56,58,55,0.5)] pt-3', className)}
       {...props}
     />
   ),

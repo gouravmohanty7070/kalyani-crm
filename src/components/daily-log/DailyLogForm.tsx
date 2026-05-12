@@ -131,7 +131,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
   return (
     <div className="space-y-5">
       {/* Site Remarks */}
-      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+      <div className="rounded-xl bg-surface-container p-5 inner-glow">
         <h3 className="mb-4 text-label text-text-muted">Site Remarks</h3>
         <div className="space-y-3">
           <Input
@@ -152,7 +152,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
       </div>
 
       {/* Attendance */}
-      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+      <div className="rounded-xl bg-surface-container p-5 inner-glow">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-label text-text-muted">Attendance</h3>
           <Button variant="ghost" size="sm" onClick={addAttendanceRow}>
@@ -161,7 +161,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
         </div>
         <div className="space-y-2">
           {attendance.map((row, idx) => (
-            <div key={idx} className="flex items-end gap-2 rounded-lg bg-surface-page p-3">
+            <div key={idx} className="flex items-end gap-2 rounded-lg bg-surface-container-high p-3">
               <Select
                 label={idx === 0 ? 'Worker Type' : undefined}
                 options={WORKER_TYPES}
@@ -187,7 +187,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
               {attendance.length > 1 && (
                 <button
                   onClick={() => removeAttendanceRow(idx)}
-                  className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
+                  className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -198,7 +198,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
       </div>
 
       {/* Work Entries */}
-      <div className="rounded-xl bg-surface-card p-5 shadow-card">
+      <div className="rounded-xl bg-surface-container p-5 inner-glow">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-label text-text-muted">Work Entries</h3>
           <Button variant="ghost" size="sm" onClick={addWorkEntry}>
@@ -210,7 +210,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
             const milestones = getMilestonesForBlock(entry.block_id)
 
             return (
-              <div key={idx} className="rounded-lg bg-surface-page p-3">
+              <div key={idx} className="rounded-lg bg-surface-container-high p-3">
                 <div className="mb-2 flex items-end gap-2">
                   <Select
                     label="Block"
@@ -240,7 +240,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
                   {workEntries.length > 1 && (
                     <button
                       onClick={() => removeWorkEntry(idx)}
-                      className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
+                      className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

@@ -62,11 +62,11 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
     milestone.status === 'completed'
       ? 'bg-status-completed'
       : milestone.status === 'ongoing'
-        ? 'bg-brand-500'
-        : 'bg-stone-300'
+        ? 'bg-primary'
+        : 'bg-surface-container-higher'
 
   return (
-    <div className="overflow-hidden rounded-xl bg-surface-card shadow-card">
+    <div className="overflow-hidden rounded-xl bg-surface-container inner-glow">
       {/* Header — click to expand */}
       <button
         onClick={() => setExpanded(!expanded)}
@@ -78,7 +78,7 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
 
         {/* Title + subtitle */}
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-text-primary">{milestone.name}</h3>
+          <h3 className="font-semibold text-on-surface">{milestone.name}</h3>
           <div className="mt-0.5 flex items-center gap-2 text-label text-text-muted">
             {blockName && <span>{blockName.toUpperCase()}</span>}
             <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
@@ -106,13 +106,13 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
       >
         <div className="overflow-hidden">
           {/* Progress bar + status */}
-          <div className="flex items-center gap-3 border-t border-surface-input px-4 py-3">
+          <div className="flex items-center gap-3 border-t border-[rgba(56,58,55,0.5)] px-4 py-3">
             <StatusBadge status={milestone.status} dot />
             <ProgressBar value={milestone.progress_pct} showLabel size="sm" className="flex-1" />
           </div>
 
           {/* Tasks on warm background */}
-          <div className="bg-surface-page">
+          <div className="bg-surface-container-high">
             {tasks.length > 0 ? (
               <DndContext
                 sensors={sensors}
@@ -132,13 +132,13 @@ export function MilestoneAccordion({ milestone, canEdit, blockName }: MilestoneA
 
           {/* Actions */}
           {canEdit && (
-            <div className="border-t border-surface-input bg-surface-card">
+            <div className="border-t border-[rgba(56,58,55,0.5)] bg-surface-container">
               <AddTaskForm milestoneId={milestone.id} nextSortOrder={tasks.length > 0 ? Math.max(...tasks.map((t) => t.sort_order ?? 0)) + 1 : 0} />
               {tasks.length === 0 && (
                 <button
                   onClick={() => deleteMilestone.mutate(milestone.id)}
                   disabled={deleteMilestone.isPending}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-xs text-status-delayed/60 transition-colors hover:bg-red-50 hover:text-status-delayed"
+                  className="flex w-full items-center gap-2 px-4 py-2 text-xs text-status-delayed/60 transition-colors hover:bg-error/10 hover:text-error"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete milestone

@@ -74,7 +74,7 @@ export default function SettingsPage() {
       <>
         <Topbar title="Settings" />
         <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       </>
     )
@@ -93,7 +93,7 @@ export default function SettingsPage() {
 
   const role = profile.role as UserRole
   const roleLabel = ROLE_LABELS[role] ?? role
-  const roleColor = ROLE_COLORS[role] ?? 'bg-stone-100 text-stone-600'
+  const roleColor = ROLE_COLORS[role] ?? 'bg-surface-container-higher text-muted'
 
   return (
     <>
@@ -101,25 +101,25 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-2xl px-4 py-6 lg:px-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-[1.75rem] font-semibold text-navy">Settings</h1>
-          <p className="mt-1 text-sm text-text-secondary">Manage your profile and account preferences.</p>
+          <h1 className="text-[1.75rem] font-headline font-semibold text-on-surface">Settings</h1>
+          <p className="mt-1 text-sm text-muted">Manage your profile and account preferences.</p>
         </div>
 
         {/* Profile section */}
-        <div className="mb-6 rounded-xl bg-surface-card p-6 shadow-card">
+        <div className="mb-6 rounded-xl bg-surface-container p-6 inner-glow">
           <h2 className="mb-5 text-label text-text-muted">Profile</h2>
 
           {/* Avatar + identity */}
           <div className="mb-6 flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-navy text-xl font-bold text-white">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-xl font-bold text-on-surface">
               {(profile.full_name ?? 'U').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h3 className="text-lg font-semibold text-text-primary">
+              <h3 className="text-lg font-semibold text-on-surface">
                 {profile.full_name ?? 'Your Profile'}
               </h3>
               <div className="mt-0.5 flex items-center gap-2">
-                <span className="text-sm text-text-secondary">{user?.email}</span>
+                <span className="text-sm text-muted">{user?.email}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${roleColor}`}>
                   {roleLabel}
                 </span>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Projects membership */}
-        <div className="rounded-xl bg-surface-card p-6 shadow-card">
+        <div className="rounded-xl bg-surface-container p-6 inner-glow">
           <h2 className="mb-4 text-label text-text-muted">Your Projects</h2>
 
           {!memberships || memberships.length === 0 ? (
@@ -166,16 +166,16 @@ export default function SettingsPage() {
                 if (!m.project) return null
                 const memberRole = m.role as UserRole
                 const mRoleLabel = ROLE_LABELS[memberRole] ?? m.role
-                const mRoleColor = ROLE_COLORS[memberRole] ?? 'bg-stone-100 text-stone-600'
+                const mRoleColor = ROLE_COLORS[memberRole] ?? 'bg-surface-container-higher text-muted'
 
                 return (
                   <a
                     key={m.id}
                     href={`/projects/${m.project.id}`}
-                    className="flex items-center justify-between rounded-lg bg-surface-page p-3.5 transition-colors hover:bg-surface-input"
+                    className="flex items-center justify-between rounded-lg bg-surface-container-high p-3.5 transition-colors hover:bg-surface-input"
                   >
                     <div>
-                      <p className="text-sm font-medium text-text-primary">{m.project.name}</p>
+                      <p className="text-sm font-medium text-on-surface">{m.project.name}</p>
                       <p className="text-xs capitalize text-text-muted">
                         {m.project.status.replace('_', ' ')}
                       </p>

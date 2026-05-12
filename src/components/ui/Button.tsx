@@ -5,24 +5,24 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none',
+  'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none',
   {
     variants: {
       variant: {
         primary:
-          'bg-cta text-white shadow-sm hover:bg-cta-hover active:scale-[0.98]',
+          'architectural-gradient text-background shadow-sm hover:opacity-90 active:scale-[0.98]',
         secondary:
-          'bg-surface-input text-text-primary hover:bg-stone-200 active:scale-[0.98]',
+          'bg-surface-container-high text-on-surface hover:bg-surface-container-higher active:scale-[0.98]',
         outline:
-          'border border-stone-200 bg-surface-card text-text-primary hover:bg-surface-input active:scale-[0.98]',
+          'border border-primary/30 bg-transparent text-primary hover:bg-surface-container-high active:scale-[0.98]',
         ghost:
-          'text-text-secondary hover:bg-surface-input active:scale-[0.98]',
+          'text-primary hover:bg-surface-container-high active:scale-[0.98]',
         danger:
-          'bg-red-500 text-white shadow-sm hover:bg-red-600 active:scale-[0.98]',
+          'bg-transparent text-error hover:bg-error/10 active:scale-[0.98]',
         'danger-ghost':
-          'text-red-600 hover:bg-red-50 active:scale-[0.98]',
+          'text-error hover:bg-error/10 active:scale-[0.98]',
         success:
-          'bg-status-completed text-white shadow-sm hover:bg-green-700 active:scale-[0.98]',
+          'bg-status-completed text-background shadow-sm hover:bg-green-500 active:scale-[0.98]',
       },
       size: {
         sm: 'h-8 px-3 text-sm rounded-lg',

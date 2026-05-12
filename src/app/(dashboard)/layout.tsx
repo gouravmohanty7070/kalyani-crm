@@ -20,20 +20,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-surface-page">
-      {/* Desktop sidebar */}
+    <div className="flex h-dvh overflow-hidden bg-background">
       <div className="hidden lg:flex lg:shrink-0">
         <Sidebar />
       </div>
 
-      {/* Main content */}
       <div className="flex flex-1 flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto pb-16 lg:pb-0">{children}</main>
       </div>
 
-      {/* Mobile bottom nav */}
       <MobileNav />
-
       <InstallPrompt />
     </div>
   )

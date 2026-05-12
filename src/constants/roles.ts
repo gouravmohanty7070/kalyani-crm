@@ -9,11 +9,11 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 }
 
 export const ROLE_COLORS: Record<UserRole, string> = {
-  owner: 'bg-blue-100 text-blue-700',
-  project_manager: 'bg-green-100 text-green-700',
-  site_incharge: 'bg-yellow-100 text-yellow-700',
-  site_engineer: 'bg-orange-100 text-orange-700',
-  supervisor: 'bg-stone-100 text-stone-600',
+  owner: 'bg-status-ongoing/15 text-status-ongoing',
+  project_manager: 'bg-status-completed/15 text-status-completed',
+  site_incharge: 'bg-status-delayed/15 text-status-delayed',
+  site_engineer: 'bg-primary/10 text-primary',
+  supervisor: 'bg-surface-container-higher text-muted',
 }
 
 export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {

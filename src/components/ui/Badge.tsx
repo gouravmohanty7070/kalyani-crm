@@ -8,18 +8,18 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-stone-100 text-stone-600',
-        primary: 'bg-brand-50 text-brand-600',
-        success: 'bg-green-50 text-status-completed',
-        warning: 'bg-amber-50 text-status-on-hold',
-        danger: 'bg-red-50 text-status-delayed',
-        info: 'bg-blue-50 text-brand-500',
-        pending: 'bg-stone-100 text-status-pending',
-        ongoing: 'bg-blue-50 text-brand-500',
-        completed: 'bg-green-50 text-status-completed',
-        'on-hold': 'bg-amber-50 text-status-on-hold',
-        planning: 'bg-violet-50 text-status-planning',
-        active: 'bg-emerald-50 text-status-active',
+        default: 'bg-surface-container-higher text-muted',
+        primary: 'bg-primary/10 text-primary',
+        success: 'bg-status-completed/15 text-status-completed',
+        warning: 'bg-status-delayed/15 text-status-delayed',
+        danger: 'bg-error/15 text-error',
+        info: 'bg-status-ongoing/15 text-status-ongoing',
+        pending: 'bg-surface-container-higher text-status-pending',
+        ongoing: 'bg-status-ongoing/15 text-status-ongoing',
+        completed: 'bg-status-completed/15 text-status-completed',
+        'on-hold': 'bg-status-delayed/15 text-status-delayed',
+        planning: 'bg-status-planning/15 text-status-planning',
+        active: 'bg-status-active/15 text-status-active',
       },
     },
     defaultVariants: {
@@ -40,11 +40,11 @@ function Badge({ className, variant, dot = false, children, ...props }: BadgePro
       {dot && (
         <span
           className={cn('h-1.5 w-1.5 rounded-full', {
-            'bg-stone-400': variant === 'default' || variant === 'pending',
-            'bg-brand-500': variant === 'ongoing' || variant === 'info' || variant === 'primary',
+            'bg-muted': variant === 'default' || variant === 'pending',
+            'bg-status-ongoing': variant === 'ongoing' || variant === 'info' || variant === 'primary',
             'bg-status-completed': variant === 'completed' || variant === 'success',
-            'bg-status-delayed': variant === 'danger',
-            'bg-status-on-hold': variant === 'on-hold' || variant === 'warning',
+            'bg-error': variant === 'danger',
+            'bg-status-delayed': variant === 'on-hold' || variant === 'warning',
             'bg-status-planning': variant === 'planning',
             'bg-status-active': variant === 'active',
           })}

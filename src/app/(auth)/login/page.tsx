@@ -47,8 +47,8 @@ function LoginForm() {
   return (
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-navy">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-text-secondary">Sign in to your Kalyani CRM account</p>
+        <h1 className="font-headline text-2xl font-bold text-primary">Welcome back</h1>
+        <p className="mt-1.5 text-sm text-muted">Sign in to your Kalyani CRM account</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -73,7 +73,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
-              className="text-text-muted hover:text-text-primary"
+              className="text-muted hover:text-on-surface"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -88,9 +88,9 @@ function LoginForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-text-secondary">
+      <p className="mt-6 text-center text-sm text-muted">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="font-medium text-cta hover:text-cta-hover">
+        <Link href="/signup" className="font-medium text-primary hover:text-primary-container">
           Sign up
         </Link>
       </p>

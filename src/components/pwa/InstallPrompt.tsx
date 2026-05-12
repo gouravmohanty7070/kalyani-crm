@@ -65,24 +65,24 @@ export function InstallPrompt() {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-50 animate-slide-up lg:bottom-6 lg:left-auto lg:right-6 lg:max-w-sm">
-      <div className="flex items-center gap-3 rounded-xl bg-surface-card p-4 shadow-card-lg">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy">
-          <Download className="h-5 w-5 text-white" />
+      <div className="flex items-center gap-3 rounded-xl bg-surface-container inner-glow p-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg architectural-gradient">
+          <Download className="h-5 w-5 text-background" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-text-primary">Install Kalyani CRM</p>
-          <p className="text-xs text-text-secondary">Quick access from your home screen</p>
+          <p className="text-sm font-semibold text-on-surface">Install Kalyani CRM</p>
+          <p className="text-xs text-muted">Quick access from your home screen</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={handleInstall}
-            className="rounded-lg bg-cta px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-cta-hover active:scale-[0.97]"
+            className="rounded-lg architectural-gradient px-4 py-2 text-sm font-medium text-background active:scale-[0.97]"
           >
             Install
           </button>
           <button
             onClick={handleDismiss}
-            className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-surface-input hover:text-text-secondary"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-surface-container-high hover:text-on-surface"
             aria-label="Dismiss install prompt"
           >
             <X className="h-4 w-4" />
