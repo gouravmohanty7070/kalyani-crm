@@ -12,10 +12,10 @@ export function Topbar({ title }: TopbarProps) {
   const { profile } = useUser()
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between bg-surface-card px-4 shadow-topbar lg:px-6">
+    <header className="glass-panel flex h-14 shrink-0 items-center justify-between border-b border-[rgba(56,58,55,0.5)] px-4 lg:px-6">
       <div>
         {title && (
-          <h1 className="text-xl font-semibold text-text-primary lg:text-2xl">{title}</h1>
+          <h1 className="font-headline text-xl font-semibold text-on-surface lg:text-2xl">{title}</h1>
         )}
       </div>
 
@@ -25,9 +25,9 @@ export function Topbar({ title }: TopbarProps) {
         {profile && (
           <div className="flex items-center gap-2.5">
             <div className="hidden flex-col items-end sm:flex">
-              <span className="text-sm font-medium text-text-primary">{profile.full_name}</span>
+              <span className="text-sm font-medium text-on-surface">{profile.full_name}</span>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full architectural-gradient text-sm font-semibold text-background">
               {getInitials(profile.full_name)}
             </div>
           </div>

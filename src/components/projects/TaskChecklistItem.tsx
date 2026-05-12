@@ -69,13 +69,13 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
 
   if (isEditing) {
     return (
-      <div ref={setNodeRef} style={style} className="flex flex-col gap-2 border-b border-surface-input px-4 py-3">
+      <div ref={setNodeRef} style={style} className="flex flex-col gap-2 border-b border-[rgba(56,58,55,0.5)] px-4 py-3">
         <input
           autoFocus
           value={editTitle}
           onChange={(e) => setEditTitle(e.target.value)}
           aria-label="Task title"
-          className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm ring-2 ring-brand-500/40 focus:outline-none"
+          className="w-full rounded-lg bg-surface-container px-3 py-1.5 text-sm ring-2 ring-primary/40 focus:outline-none"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
             if (e.key === 'Escape') setIsEditing(false)
@@ -86,7 +86,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
           onChange={(e) => setEditDesc(e.target.value)}
           placeholder="Description (optional)"
           aria-label="Task description"
-          className="w-full rounded-lg bg-surface-card px-3 py-1.5 text-sm text-text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+          className="w-full rounded-lg bg-surface-container px-3 py-1.5 text-sm text-muted focus:outline-none focus:ring-2 focus:ring-primary/40"
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveEdit()
             if (e.key === 'Escape') setIsEditing(false)
@@ -108,7 +108,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className="group border-b border-surface-input/60 px-4 py-2.5 text-sm"
+      className="group border-b border-[rgba(56,58,55,0.3)] px-4 py-2.5 text-sm"
     >
       <div className="flex items-center gap-2.5">
         {/* Drag handle */}
@@ -132,14 +132,14 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
         >
           {task.status === 'completed' ? (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-status-completed">
-              <Check className="h-3 w-3 text-white" strokeWidth={3} />
+              <Check className="h-3 w-3 text-background" strokeWidth={3} />
             </span>
           ) : task.status === 'ongoing' ? (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500">
-              <Loader2 className="h-3 w-3 text-white" />
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+              <Loader2 className="h-3 w-3 text-background" />
             </span>
           ) : (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-stone-300 hover:border-brand-400">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface-container-higher hover:border-primary">
               <Circle className="h-0 w-0" />
             </span>
           )}
@@ -151,7 +151,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
             className={
               task.status === 'completed'
                 ? 'text-text-muted line-through'
-                : 'text-text-primary'
+                : 'text-on-surface'
             }
           >
             {task.title}
@@ -163,7 +163,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
 
         {/* Photo count badge */}
         {photoCount > 0 && (
-          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-input px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
+          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-input px-1.5 py-0.5 text-[10px] font-medium text-muted">
             <Camera className="h-2.5 w-2.5" />
             {photoCount}
           </span>
@@ -171,7 +171,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
 
         {/* Ongoing badge */}
         {task.status === 'ongoing' && (
-          <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-brand-500">
+          <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
             In Progress
           </span>
         )}
@@ -182,7 +182,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
             <TaskPhotoUpload taskId={task.id} />
             <button
               onClick={() => { setEditTitle(task.title); setEditDesc(task.description ?? ''); setIsEditing(true) }}
-              className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-text-primary"
+              className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-on-surface"
               aria-label="Edit task"
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export function TaskChecklistItem({ task, canEdit }: TaskChecklistItemProps) {
             <button
               onClick={handleDelete}
               disabled={deleteTask.isPending}
-              className="rounded p-1 text-text-muted transition-colors hover:bg-red-50 hover:text-status-delayed"
+              className="rounded p-1 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
               aria-label="Delete task"
             >
               <Trash2 className="h-3.5 w-3.5" />

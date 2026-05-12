@@ -9,8 +9,8 @@ export default function ReportsPage() {
       <div className="px-4 py-6 lg:px-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-[1.75rem] font-semibold text-navy">Analytics</h1>
-          <p className="mt-1 text-sm text-text-secondary">Auto-generated progress reports and KPI dashboards.</p>
+          <h1 className="text-[1.75rem] font-headline font-semibold text-on-surface">Analytics</h1>
+          <p className="mt-1 text-sm text-muted">Auto-generated progress reports and KPI dashboards.</p>
         </div>
 
         <div className="flex items-center justify-center py-16">

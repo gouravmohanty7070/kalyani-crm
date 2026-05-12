@@ -51,12 +51,12 @@ export function Lightbox({ images, currentIndex, onClose, onNavigate }: Lightbox
       aria-modal="true"
     >
       {/* Dark navy overlay */}
-      <div className="absolute inset-0 bg-navy-dark/90 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-surface-container/95 backdrop-blur-sm" />
 
       {/* Close button */}
       <button
         onClick={onClose}
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+        className="absolute right-4 top-4 z-10 rounded-full bg-on-surface/10 p-2 text-on-surface transition-colors hover:bg-on-surface/20"
         aria-label="Close"
       >
         <X className="h-5 w-5" />
@@ -66,7 +66,7 @@ export function Lightbox({ images, currentIndex, onClose, onNavigate }: Lightbox
       {hasPrev && (
         <button
           onClick={(e) => { e.stopPropagation(); onNavigate(currentIndex - 1) }}
-          className="absolute left-4 z-10 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+          className="absolute left-4 z-10 rounded-full bg-on-surface/10 p-2 text-on-surface transition-colors hover:bg-on-surface/20"
           aria-label="Previous"
         >
           <ChevronLeft className="h-6 w-6" />
@@ -77,7 +77,7 @@ export function Lightbox({ images, currentIndex, onClose, onNavigate }: Lightbox
       {hasNext && (
         <button
           onClick={(e) => { e.stopPropagation(); onNavigate(currentIndex + 1) }}
-          className="absolute right-4 z-10 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+          className="absolute right-4 z-10 rounded-full bg-on-surface/10 p-2 text-on-surface transition-colors hover:bg-on-surface/20"
           aria-label="Next"
         >
           <ChevronRight className="h-6 w-6" />
@@ -99,15 +99,15 @@ export function Lightbox({ images, currentIndex, onClose, onNavigate }: Lightbox
         {/* Metadata */}
         <div className="mt-3 text-center">
           {image.caption && (
-            <p className="text-sm text-white">{image.caption}</p>
+            <p className="text-sm text-on-surface">{image.caption}</p>
           )}
-          <p className="mt-1 text-xs text-white/60">
+          <p className="mt-1 text-xs text-muted">
             {image.uploaderName && <span>Uploaded by {image.uploaderName}</span>}
             {image.uploaderName && image.createdAt && <span> &middot; </span>}
             {image.createdAt && <span>{formatDate(image.createdAt, 'dd MMM yyyy, HH:mm')}</span>}
           </p>
           {images.length > 1 && (
-            <p className="mt-1 text-xs text-white/40">
+            <p className="mt-1 text-xs text-text-muted">
               {currentIndex + 1} / {images.length}
             </p>
           )}

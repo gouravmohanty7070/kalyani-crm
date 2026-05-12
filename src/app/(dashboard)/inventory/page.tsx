@@ -41,22 +41,22 @@ const TABS: { key: Tab; label: string }[] = [
 ]
 
 const URGENCY_COLORS: Record<string, string> = {
-  low: 'bg-stone-100 text-stone-600',
-  medium: 'bg-amber-50 text-status-on-hold',
-  high: 'bg-red-50 text-status-delayed',
+  low: 'bg-surface-container-higher text-muted',
+  medium: 'bg-status-delayed/10 text-status-delayed',
+  high: 'bg-error/10 text-error',
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-amber-50 text-status-on-hold',
-  approved: 'bg-green-50 text-status-completed',
-  rejected: 'bg-red-50 text-status-delayed',
+  pending: 'bg-status-delayed/10 text-status-delayed',
+  approved: 'bg-status-completed/10 text-status-completed',
+  rejected: 'bg-error/10 text-error',
 }
 
 const TX_TYPE_COLORS: Record<string, string> = {
-  received: 'bg-green-50 text-status-completed',
-  issued: 'bg-blue-50 text-brand-500',
-  returned: 'bg-amber-50 text-status-on-hold',
-  adjusted: 'bg-stone-100 text-text-secondary',
+  received: 'bg-status-completed/10 text-status-completed',
+  issued: 'bg-status-ongoing/10 text-primary',
+  returned: 'bg-status-delayed/10 text-status-delayed',
+  adjusted: 'bg-surface-container-higher text-muted',
 }
 
 export default function InventoryPage() {
@@ -120,8 +120,8 @@ export default function InventoryPage() {
       <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-[1.75rem] font-semibold text-navy">Materials Inventory</h1>
-          <p className="mt-1 text-sm text-text-secondary">Track stock levels, transactions, and purchase requests.</p>
+          <h1 className="text-[1.75rem] font-headline font-semibold text-on-surface">Materials Inventory</h1>
+          <p className="mt-1 text-sm text-muted">Track stock levels, transactions, and purchase requests.</p>
         </div>
 
         {/* Project selector */}
@@ -145,28 +145,28 @@ export default function InventoryPage() {
             {/* KPI Summary */}
             {inventory && inventory.length > 0 && tab === 'stock' && (
               <div className="mb-5 grid grid-cols-3 gap-3">
-                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                <div className="rounded-xl bg-surface-container p-4 inner-glow">
                   <p className="text-label text-text-muted">Tracked</p>
-                  <p className="mt-1 text-2xl font-bold text-text-primary">{inventory.length}</p>
+                  <p className="mt-1 text-2xl font-bold text-on-surface">{inventory.length}</p>
                   <p className="mt-0.5 text-xs text-text-muted">materials</p>
                 </div>
-                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                <div className="rounded-xl bg-surface-container p-4 inner-glow">
                   <p className="text-label text-text-muted">Critical</p>
                   <p className={`mt-1 text-2xl font-bold ${criticalCount > 0 ? 'text-status-delayed' : 'text-status-completed'}`}>
                     {criticalCount}
                   </p>
                   <p className="mt-0.5 text-xs text-text-muted">below threshold</p>
                 </div>
-                <div className="rounded-xl bg-surface-card p-4 shadow-card">
+                <div className="rounded-xl bg-surface-container p-4 inner-glow">
                   <p className="text-label text-text-muted">Transactions</p>
-                  <p className="mt-1 text-2xl font-bold text-text-primary">{transactions?.length ?? 0}</p>
+                  <p className="mt-1 text-2xl font-bold text-on-surface">{transactions?.length ?? 0}</p>
                   <p className="mt-0.5 text-xs text-text-muted">total logged</p>
                 </div>
               </div>
             )}
 
             {/* Tab bar — underline style */}
-            <div className="mb-5 border-b border-surface-input">
+            <div className="mb-5 border-b border-[rgba(56,58,55,0.5)]">
               <div className="flex gap-0">
                 {TABS.map((t) => (
                   <button
@@ -174,13 +174,13 @@ export default function InventoryPage() {
                     onClick={() => setTab(t.key)}
                     className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
                       tab === t.key
-                        ? 'text-cta'
-                        : 'text-text-muted hover:text-text-primary'
+                        ? 'text-primary'
+                        : 'text-text-muted hover:text-on-surface'
                     }`}
                   >
                     {t.label}
                     {tab === t.key && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-cta" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full architectural-gradient" />
                     )}
                   </button>
                 ))}
@@ -225,7 +225,7 @@ export default function InventoryPage() {
                     <CardSkeleton />
                   </div>
                 ) : !inventory || inventory.length === 0 ? (
-                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                  <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
                     <p className="text-sm text-text-muted">
                       No inventory tracked yet. Use &quot;Receive&quot; to add stock.
                     </p>
@@ -246,14 +246,14 @@ export default function InventoryPage() {
                 {txLoading ? (
                   <CardSkeleton />
                 ) : !transactions || transactions.length === 0 ? (
-                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                  <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
                     <p className="text-sm text-text-muted">No transactions recorded yet.</p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl bg-surface-card shadow-card">
+                  <div className="overflow-x-auto rounded-xl bg-surface-container inner-glow">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-surface-input">
+                        <tr className="border-b border-[rgba(56,58,55,0.5)]">
                           <th className="px-4 py-3 text-label font-medium text-text-muted">Date</th>
                           <th className="px-4 py-3 text-label font-medium text-text-muted">Material</th>
                           <th className="px-4 py-3 text-label font-medium text-text-muted">Type</th>
@@ -263,11 +263,11 @@ export default function InventoryPage() {
                       </thead>
                       <tbody>
                         {transactions.map((tx) => (
-                          <tr key={tx.id} className="border-b border-surface-input/50">
+                          <tr key={tx.id} className="border-b border-[rgba(56,58,55,0.3)]">
                             <td className="px-4 py-3 text-text-muted">
                               {formatDate(tx.created_at, 'dd MMM')}
                             </td>
-                            <td className="px-4 py-3 font-medium text-text-primary">
+                            <td className="px-4 py-3 font-medium text-on-surface">
                               {tx.material_name}
                             </td>
                             <td className="px-4 py-3">
@@ -275,7 +275,7 @@ export default function InventoryPage() {
                                 {tx.type}
                               </span>
                             </td>
-                            <td className="px-4 py-3 font-medium text-text-primary">
+                            <td className="px-4 py-3 font-medium text-on-surface">
                               {Number(tx.quantity)}
                             </td>
                             <td className="px-4 py-3 text-text-muted">{tx.notes ?? '—'}</td>
@@ -294,7 +294,7 @@ export default function InventoryPage() {
                 {prLoading ? (
                   <CardSkeleton />
                 ) : !purchases || purchases.length === 0 ? (
-                  <div className="rounded-xl bg-surface-card p-6 text-center shadow-card">
+                  <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
                     <p className="text-sm text-text-muted">No purchase requests yet.</p>
                   </div>
                 ) : (
@@ -302,10 +302,10 @@ export default function InventoryPage() {
                     {purchases.map((pr) => (
                       <div
                         key={pr.id}
-                        className="flex items-center gap-3 rounded-xl bg-surface-card p-4 shadow-card"
+                        className="flex items-center gap-3 rounded-xl bg-surface-container p-4 inner-glow"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-text-primary">
+                          <p className="text-sm font-medium text-on-surface">
                             {pr.material?.name ?? 'Unknown'}{' '}
                             <span className="text-text-muted">
                               — {Number(pr.quantity)} {pr.material?.unit}
@@ -339,7 +339,7 @@ export default function InventoryPage() {
                                 })
                               }
                               disabled={updatePurchase.isPending}
-                              className="rounded-lg p-1.5 text-status-completed transition-colors hover:bg-green-50"
+                              className="rounded-lg p-1.5 text-status-completed transition-colors hover:bg-status-completed/10"
                               title="Approve"
                             >
                               <CheckCircle2 className="h-4 w-4" />
@@ -353,7 +353,7 @@ export default function InventoryPage() {
                                 })
                               }
                               disabled={updatePurchase.isPending}
-                              className="rounded-lg p-1.5 text-status-delayed transition-colors hover:bg-red-50"
+                              className="rounded-lg p-1.5 text-status-delayed transition-colors hover:bg-error/10"
                               title="Reject"
                             >
                               <XCircle className="h-4 w-4" />

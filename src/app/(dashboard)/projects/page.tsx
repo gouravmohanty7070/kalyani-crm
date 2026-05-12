@@ -50,8 +50,8 @@ export default function ProjectsPage() {
         {/* Page header */}
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-text-primary">Project Portfolio</h2>
-            <p className="mt-1 text-sm text-text-secondary">
+            <h2 className="text-2xl font-headline font-semibold text-on-surface">Project Portfolio</h2>
+            <p className="mt-1 text-sm text-muted">
               {projects?.length ?? 0} project{(projects?.length ?? 0) !== 1 ? 's' : ''} across your portfolio
             </p>
           </div>
@@ -64,20 +64,20 @@ export default function ProjectsPage() {
         </div>
 
         {/* Filter tabs — underline style */}
-        <div className="mb-6 flex gap-1 overflow-x-auto border-b border-surface-input no-scrollbar">
+        <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[rgba(56,58,55,0.5)] no-scrollbar">
           {STATUS_FILTERS.map(({ label, value }) => (
             <button
               key={value}
               onClick={() => setStatusFilter(value)}
               className={`relative shrink-0 px-4 py-2.5 text-sm font-medium transition-colors ${
                 statusFilter === value
-                  ? 'text-cta'
-                  : 'text-text-muted hover:text-text-secondary'
+                  ? 'text-primary'
+                  : 'text-text-muted hover:text-muted'
               }`}
             >
               {label}
               {statusFilter === value && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-cta" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full architectural-gradient" />
               )}
             </button>
           ))}
@@ -85,14 +85,14 @@ export default function ProjectsPage() {
 
         {/* Profile error */}
         {profileError && (
-          <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
+          <div className="mb-4 rounded-xl bg-error/10 p-4 text-sm text-status-delayed">
             {profileError}
           </div>
         )}
 
         {/* Projects error */}
         {error && (
-          <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
+          <div className="mb-4 rounded-xl bg-error/10 p-4 text-sm text-status-delayed">
             Failed to load projects: {error.message}
           </div>
         )}

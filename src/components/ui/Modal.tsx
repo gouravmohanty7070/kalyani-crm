@@ -65,29 +65,26 @@ export function Modal({
         if (e.target === overlayRef.current) onClose()
       }}
     >
-      {/* Backdrop */}
-      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(30,58,95,0.25)', backdropFilter: 'blur(4px)' }} />
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
 
-      {/* Panel */}
       <div
         style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', maxHeight: '90vh', width: '100%' }}
         className={cn(
-          'animate-slide-up rounded-t-2xl bg-surface-card shadow-card-lg sm:rounded-2xl',
+          'animate-slide-up rounded-t-2xl bg-surface-container inner-glow sm:rounded-2xl',
           SIZE_MAP[size],
           className,
         )}
       >
-        {/* Header */}
         {(title || description) && (
-          <div style={{ flexShrink: 0 }} className="flex items-start justify-between gap-4 border-b border-surface-input p-4 sm:p-5">
+          <div style={{ flexShrink: 0 }} className="flex items-start justify-between gap-4 border-b border-[rgba(56,58,55,0.5)] p-4 sm:p-5">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-base font-semibold text-text-primary">
+                <h2 id="modal-title" className="font-headline text-base font-semibold text-on-surface">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="mt-1 text-sm text-text-secondary">{description}</p>
+                <p className="mt-1 text-sm text-muted">{description}</p>
               )}
             </div>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close modal">
@@ -96,7 +93,6 @@ export function Modal({
           </div>
         )}
 
-        {/* Body */}
         <div
           style={{ flex: '1 1 auto', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}
           className={cn('p-4 sm:p-5', !title && !description && 'pt-4')}
@@ -115,9 +111,8 @@ export function Modal({
           {children}
         </div>
 
-        {/* Footer */}
         {footer && (
-          <div style={{ flexShrink: 0 }} className="border-t border-surface-input p-4 sm:p-5">{footer}</div>
+          <div style={{ flexShrink: 0 }} className="border-t border-[rgba(56,58,55,0.5)] p-4 sm:p-5">{footer}</div>
         )}
       </div>
     </div>

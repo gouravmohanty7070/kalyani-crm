@@ -13,14 +13,14 @@ interface ProgressRingProps {
 }
 
 const COLOR_MAP = {
-  accent: '#597f6a',
-  brand: '#4078c1',
-  success: '#16a34a',
-  warning: '#d97706',
-  danger: '#dc2626',
+  accent: '#e9c178',
+  brand: '#e9c178',
+  success: '#4ade80',
+  warning: '#fbbf24',
+  danger: '#ef4444',
 } as const
 
-const TRACK_COLOR = '#E8E4DF'
+const TRACK_COLOR = '#333533'
 
 function getColor(value: number): keyof typeof COLOR_MAP {
   if (value >= 100) return 'success'
@@ -58,7 +58,6 @@ export function ProgressRing({
         aria-label={`${Math.round(clampedValue)}% complete`}
         role="img"
       >
-        {/* Track */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -67,7 +66,6 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           fill="none"
         />
-        {/* Progress */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -83,7 +81,7 @@ export function ProgressRing({
       </svg>
       {showLabel && (
         <span
-          className={cn('absolute font-bold text-text-primary tabular-nums', labelClassName)}
+          className={cn('absolute font-bold text-on-surface tabular-nums', labelClassName)}
           style={{ fontSize }}
         >
           {Math.round(clampedValue)}%
@@ -126,7 +124,7 @@ export function ProgressBar({
         />
       </div>
       {showLabel && (
-        <span className="min-w-[3ch] text-right text-xs font-medium text-text-secondary tabular-nums">
+        <span className="min-w-[3ch] text-right text-xs font-medium text-muted tabular-nums">
           {Math.round(clampedValue)}%
         </span>
       )}

@@ -1,29 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --font-inter: 'Inter', system-ui, sans-serif;
-
-    /* Brand palette */
-    --color-brand-500: #4078c1;
-    --color-brand-600: #3568a8;
-
-    /* Surface */
-    --color-surface-page: #F5F2ED;
-    --color-surface-card: #FFFFFF;
-    --color-surface-input: #F0EDE8;
-
-    /* Text */
-    --color-text-primary: #1C1917;
-    --color-text-secondary: #6b788d;
-    --color-text-muted: #a3a9b5;
-
-    /* Radius */
-    --radius: 0.75rem;
-  }
-
   *,
   *::before,
   *::after {
@@ -36,15 +16,14 @@
   }
 
   body {
-    background-color: var(--color-surface-page);
-    color: var(--color-text-primary);
-    font-family: var(--font-inter);
+    background-color: #121412;
+    color: #e2e3df;
+    font-family: 'Inter', system-ui, sans-serif;
     min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -54,16 +33,15 @@
   }
   ::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: #d6d3d1;
+    background: #333533;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #a8a29e;
+    background: #9a8f80;
   }
 
-  /* Focus ring */
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(64, 120, 193, 0.4);
+    box-shadow: 0 0 0 2px rgba(233, 193, 120, 0.4);
   }
 }
 
@@ -76,7 +54,14 @@
 
   .skeleton {
     @apply animate-pulse rounded-md;
-    background-color: #E8E4DF;
+    background: linear-gradient(90deg, #1e201e 25%, #282a28 50%, #1e201e 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
   .touch-target {
@@ -85,6 +70,20 @@
 }
 
 @layer utilities {
+  .architectural-gradient {
+    background: linear-gradient(135deg, #e9c178 0%, #c6a15b 100%);
+  }
+
+  .glass-panel {
+    background: rgba(30, 32, 30, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .inner-glow {
+    box-shadow: inset 0 1px 0 0 rgba(56, 58, 55, 0.5);
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

@@ -1,9 +1,3 @@
-// NOTE: For development, disable email confirmation in Supabase Dashboard:
-// Authentication → Providers → Email → Toggle OFF "Confirm email"
-// When disabled, signUp returns a session immediately and the user is sent
-// directly to /projects. When enabled, the user sees a "check your email"
-// screen and must verify before signing in.
-
 'use client'
 
 import { useState } from 'react'
@@ -60,7 +54,7 @@ export default function SignupPage() {
   if (awaitingConfirmation) {
     return (
       <div className="animate-fade-in text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-status-completed/15">
           <svg
             className="h-7 w-7 text-status-completed"
             fill="none"
@@ -71,12 +65,12 @@ export default function SignupPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-navy">Check your email</h2>
-        <p className="mt-2 text-sm text-text-secondary">
+        <h2 className="font-headline text-xl font-bold text-on-surface">Check your email</h2>
+        <p className="mt-2 text-sm text-muted">
           We sent a confirmation link to your email address. Click it to activate your account.
         </p>
         <p className="mt-6 text-sm">
-          <Link href="/login" className="font-medium text-cta hover:text-cta-hover">
+          <Link href="/login" className="font-medium text-primary hover:text-primary-container">
             Back to sign in
           </Link>
         </p>
@@ -87,8 +81,8 @@ export default function SignupPage() {
   return (
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-navy">Create account</h1>
-        <p className="mt-1.5 text-sm text-text-secondary">Join Kalyani CRM to manage your projects</p>
+        <h1 className="font-headline text-2xl font-bold text-primary">Create account</h1>
+        <p className="mt-1.5 text-sm text-muted">Join Kalyani CRM to manage your projects</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -123,7 +117,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
-              className="text-text-muted hover:text-text-primary"
+              className="text-muted hover:text-on-surface"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -139,9 +133,9 @@ export default function SignupPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-text-secondary">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-cta hover:text-cta-hover">
+        <Link href="/login" className="font-medium text-primary hover:text-primary-container">
           Sign in
         </Link>
       </p>

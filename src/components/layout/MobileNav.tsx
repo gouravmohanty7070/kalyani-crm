@@ -17,7 +17,7 @@ export function MobileNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="safe-bottom fixed bottom-0 left-0 right-0 z-40 bg-surface-card shadow-[0_-1px_4px_rgba(30,58,95,0.08)] lg:hidden">
+    <nav className="safe-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-[rgba(56,58,55,0.5)] bg-surface-container lg:hidden">
       <ul className="flex h-16 items-stretch">
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/')
@@ -30,10 +30,10 @@ export function MobileNav() {
                 <Icon
                   className={cn(
                     'h-5 w-5',
-                    isActive ? 'text-cta' : 'text-text-muted',
+                    isActive ? 'text-primary' : 'text-muted',
                   )}
                 />
-                <span className={isActive ? 'text-cta' : 'text-text-muted'}>
+                <span className={isActive ? 'text-primary' : 'text-muted'}>
                   {label}
                 </span>
               </Link>

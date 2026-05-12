@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
-import { HardHat } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
@@ -18,26 +18,39 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-page">
-      {/* Header */}
-      <header className="flex h-16 items-center bg-surface-card px-6 shadow-topbar">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="flex h-16 items-center border-b border-[rgba(56,58,55,0.5)] px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cta">
-            <HardHat className="h-5 w-5 text-white" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="Kalyani CRM"
+            width={36}
+            height={36}
+            className="rounded-lg"
+          />
           <div>
-            <p className="text-sm font-bold text-text-primary">Kalyani CRM</p>
-            <p className="text-xs text-text-muted">Construction Management</p>
+            <p className="font-headline text-sm font-bold text-primary">Kalyani CRM</p>
+            <p className="text-xs text-muted">Construction Management</p>
           </div>
         </div>
       </header>
 
-      {/* Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm">{children}</div>
+        <div className="w-full max-w-sm">
+          <div className="mb-6 flex justify-center">
+            <Image
+              src="/logo.png"
+              alt="Kalyani CRM"
+              width={56}
+              height={56}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="rounded-xl bg-surface-container inner-glow p-6">{children}</div>
+        </div>
       </main>
 
-      <footer className="py-4 text-center text-xs text-text-muted">
+      <footer className="py-4 text-center text-xs text-muted">
         &copy; {new Date().getFullYear()} Kalyani Constructions. All rights reserved.
       </footer>
     </div>

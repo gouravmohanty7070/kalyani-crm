@@ -90,8 +90,8 @@ export default function DailyLogPage() {
       <div className="mx-auto max-w-3xl px-4 py-6 lg:px-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-[1.75rem] font-semibold text-navy">Daily Site Log</h1>
-          <p className="mt-1 text-sm text-text-secondary">Record attendance, weather, and work progress for the day.</p>
+          <h1 className="text-[1.75rem] font-headline font-semibold text-on-surface">Daily Site Log</h1>
+          <p className="mt-1 text-sm text-muted">Record attendance, weather, and work progress for the day.</p>
         </div>
 
         {/* Project + Date selectors */}
@@ -148,7 +148,7 @@ export default function DailyLogPage() {
             }
           />
         ) : (
-          <div className="rounded-xl bg-surface-card p-5 text-center shadow-card">
+          <div className="rounded-xl bg-surface-container p-5 text-center inner-glow">
             <p className="text-sm text-text-muted">
               No daily log for this date. Only supervisors and engineers can submit logs.
             </p>
@@ -166,10 +166,10 @@ export default function DailyLogPage() {
                   <button
                     key={h.id}
                     onClick={() => setSelectedDate(h.log_date)}
-                    className="flex w-full items-center justify-between rounded-xl bg-surface-card p-3.5 text-left shadow-card transition-shadow hover:shadow-card-hover"
+                    className="flex w-full items-center justify-between rounded-xl bg-surface-container p-3.5 text-left inner-glow transition-colors hover:bg-surface-container-high"
                   >
                     <div>
-                      <p className="text-sm font-medium text-text-primary">
+                      <p className="text-sm font-medium text-on-surface">
                         {formatDate(h.log_date, 'EEE, dd MMM yyyy')}
                       </p>
                       {h.summary && (

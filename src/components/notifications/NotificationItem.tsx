@@ -16,13 +16,13 @@ const CATEGORY_CONFIG: Record<
   string,
   { icon: React.ElementType; className: string }
 > = {
-  progress: { icon: CheckCircle2, className: 'text-status-completed bg-green-50' },
-  delays: { icon: AlertTriangle, className: 'text-status-delayed bg-red-50' },
-  materials: { icon: Package, className: 'text-status-on-hold bg-amber-50' },
-  attendance: { icon: Users, className: 'text-brand-600 bg-brand-50' },
-  reports: { icon: BarChart3, className: 'text-brand-500 bg-brand-50' },
-  achievements: { icon: Trophy, className: 'text-cta bg-cta-light' },
-  requests: { icon: ShoppingCart, className: 'text-status-on-hold bg-amber-50' },
+  progress: { icon: CheckCircle2, className: 'text-status-completed bg-status-completed/15' },
+  delays: { icon: AlertTriangle, className: 'text-error bg-error/15' },
+  materials: { icon: Package, className: 'text-status-delayed bg-status-delayed/15' },
+  attendance: { icon: Users, className: 'text-status-ongoing bg-status-ongoing/15' },
+  reports: { icon: BarChart3, className: 'text-primary bg-primary/10' },
+  achievements: { icon: Trophy, className: 'text-primary bg-primary/10' },
+  requests: { icon: ShoppingCart, className: 'text-status-delayed bg-status-delayed/15' },
 }
 
 function relativeTime(dateStr: string): string {
@@ -54,12 +54,12 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
     <button
       onClick={onClick}
       className={cn(
-        'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-input/50',
-        !notification.is_read && 'bg-cta-light/30',
+        'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-container-high',
+        !notification.is_read && 'bg-primary/5',
       )}
     >
       {!notification.is_read && (
-        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-cta" />
+        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
       )}
       {notification.is_read && <span className="mt-2 h-2 w-2 shrink-0" />}
 
@@ -68,10 +68,10 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className={cn('truncate text-sm', !notification.is_read ? 'font-semibold text-text-primary' : 'font-medium text-text-primary')}>
+        <p className={cn('truncate text-sm', !notification.is_read ? 'font-semibold text-on-surface' : 'font-medium text-on-surface')}>
           {notification.title}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">{notification.body}</p>
+        <p className="mt-0.5 line-clamp-2 text-xs text-muted">{notification.body}</p>
         <p className="mt-1 text-[11px] text-text-muted">{relativeTime(notification.created_at)}</p>
       </div>
     </button>

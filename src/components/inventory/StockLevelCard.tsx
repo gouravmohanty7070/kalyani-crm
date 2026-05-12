@@ -7,13 +7,13 @@ function getStockStatus(
   threshold: number | null,
 ): { label: string; color: string; barColor: string } {
   if (!threshold || threshold === 0) {
-    return { label: 'N/A', color: 'bg-stone-100 text-text-muted', barColor: 'bg-stone-300' }
+    return { label: 'N/A', color: 'bg-surface-container-higher text-text-muted', barColor: 'bg-surface-container-higher' }
   }
 
   const ratio = available / threshold
-  if (ratio < 1) return { label: 'Critical', color: 'bg-red-50 text-status-delayed', barColor: 'bg-status-delayed' }
-  if (ratio < 2) return { label: 'Low', color: 'bg-amber-50 text-status-on-hold', barColor: 'bg-status-on-hold' }
-  return { label: 'Sufficient', color: 'bg-green-50 text-status-completed', barColor: 'bg-status-completed' }
+  if (ratio < 1) return { label: 'Critical', color: 'bg-error/10 text-error', barColor: 'bg-status-delayed' }
+  if (ratio < 2) return { label: 'Low', color: 'bg-status-delayed/10 text-status-delayed', barColor: 'bg-status-on-hold' }
+  return { label: 'Sufficient', color: 'bg-status-completed/10 text-status-completed', barColor: 'bg-status-completed' }
 }
 
 interface StockLevelCardProps {
@@ -29,12 +29,12 @@ export function StockLevelCard({ item }: StockLevelCardProps) {
   const barPct = total > 0 ? Math.min(100, (available / total) * 100) : 0
 
   return (
-    <div className="rounded-xl bg-surface-card p-4 shadow-card">
+    <div className="rounded-xl bg-surface-container p-4 inner-glow">
       {/* Header row */}
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-text-primary">{material.name}</p>
-          <span className="mt-0.5 inline-block rounded-full bg-surface-input px-2 py-0.5 text-[10px] font-medium capitalize text-text-secondary">
+          <p className="truncate font-semibold text-on-surface">{material.name}</p>
+          <span className="mt-0.5 inline-block rounded-full bg-surface-input px-2 py-0.5 text-[10px] font-medium capitalize text-muted">
             {material.category}
           </span>
         </div>
@@ -62,11 +62,11 @@ export function StockLevelCard({ item }: StockLevelCardProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <p className="text-label text-text-muted">Available</p>
-          <p className="text-sm font-semibold text-text-primary">{available} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
+          <p className="text-sm font-semibold text-on-surface">{available} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
         </div>
         <div>
           <p className="text-label text-text-muted">Used</p>
-          <p className="text-sm font-semibold text-text-primary">{used} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
+          <p className="text-sm font-semibold text-on-surface">{used} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
         </div>
       </div>
     </div>

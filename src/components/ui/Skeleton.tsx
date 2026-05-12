@@ -10,7 +10,7 @@ export function Skeleton({ className }: SkeletonProps) {
 
 export function CardSkeleton() {
   return (
-    <div className="rounded-xl bg-surface-card p-4 shadow-card">
+    <div className="rounded-xl bg-surface-container inner-glow p-4">
       <div className="flex items-start justify-between">
         <Skeleton className="h-5 w-2/5" />
         <Skeleton className="h-5 w-16 rounded-full" />

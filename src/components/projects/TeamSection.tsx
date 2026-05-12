@@ -34,7 +34,7 @@ export function TeamSection({ projectId, userProjectRole }: TeamSectionProps) {
 
   if (error) {
     return (
-      <div className="rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
+      <div className="rounded-xl bg-error/10 p-4 text-sm text-status-delayed">
         Failed to load team: {error.message}
       </div>
     )

@@ -47,7 +47,7 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
   if (error || !block) {
     return (
       <div className="px-4 py-6 lg:px-8">
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-status-delayed">
+        <div className="rounded-xl bg-error/10 p-4 text-sm text-status-delayed">
           Failed to load block: {error?.message ?? 'Not found'}
         </div>
       </div>
@@ -63,23 +63,23 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
     <div className="px-4 py-6 lg:px-8">
       {/* Breadcrumb */}
       <nav className="mb-4 flex items-center gap-1.5 text-label text-text-muted">
-        <Link href="/projects" className="hover:text-brand-500 transition-colors">Projects</Link>
+        <Link href="/projects" className="hover:text-primary transition-colors">Projects</Link>
         <span>/</span>
-        <Link href={`/projects/${projectId}`} className="hover:text-brand-500 transition-colors">{projectName}</Link>
+        <Link href={`/projects/${projectId}`} className="hover:text-primary transition-colors">{projectName}</Link>
         <span>/</span>
-        <span className="text-text-secondary">{block.name}</span>
+        <span className="text-muted">{block.name}</span>
       </nav>
 
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[1.75rem] font-semibold text-navy">{block.name}</h1>
-          <p className="mt-1 text-sm text-text-secondary">{milestones.length} milestones</p>
+          <h1 className="text-[1.75rem] font-semibold font-headline text-on-surface">{block.name}</h1>
+          <p className="mt-1 text-sm text-muted">{milestones.length} milestones</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <ProgressRing value={block.progress_pct} size={52} strokeWidth={4.5} />
-            <span className="hidden text-sm font-medium text-text-secondary sm:block">Complete</span>
+            <span className="hidden text-sm font-medium text-muted sm:block">Complete</span>
           </div>
           {canEdit && (
             <Button size="sm" onClick={() => setMilestoneModalOpen(true)}>
@@ -92,8 +92,8 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
 
       {/* Milestones */}
       {milestones.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl bg-surface-card py-12 text-center shadow-card">
-          <p className="text-sm font-medium text-text-primary">No milestones yet</p>
+        <div className="flex flex-col items-center justify-center rounded-xl bg-surface-container py-12 text-center inner-glow">
+          <p className="text-sm font-medium text-on-surface">No milestones yet</p>
           {canEdit && (
             <Button size="sm" className="mt-3" onClick={() => setMilestoneModalOpen(true)}>
               <Plus className="h-4 w-4" />
@@ -110,7 +110,7 @@ export function BlockDetailClient({ blockId, projectId, projectName, canEdit }: 
           {canEdit && (
             <button
               onClick={() => setMilestoneModalOpen(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-200 py-4 text-sm font-medium text-text-muted transition-colors hover:border-cta hover:text-cta"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[rgba(56,58,55,0.5)] py-4 text-sm font-medium text-text-muted transition-colors hover:border-primary hover:text-primary"
             >
               <Plus className="h-4 w-4" />
               Add Milestone

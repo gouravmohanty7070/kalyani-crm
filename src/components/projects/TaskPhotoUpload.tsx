@@ -34,7 +34,7 @@ export function TaskPhotoUpload({ taskId }: TaskPhotoUploadProps) {
       <button
         onClick={handleClick}
         disabled={uploadPhoto.isPending}
-        className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-text-primary"
+        className="rounded p-1 text-text-muted transition-colors hover:bg-surface-input hover:text-on-surface"
         aria-label="Upload photo"
         title="Upload photo"
       >

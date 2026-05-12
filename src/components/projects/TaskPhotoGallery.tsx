@@ -29,7 +29,7 @@ export function TaskPhotoGallery({ taskId, canEdit }: TaskPhotoGalleryProps) {
           <div key={photo.id} className="group relative">
             <button
               onClick={() => setLightboxIndex(idx)}
-              className="block h-10 w-10 overflow-hidden rounded-lg shadow-sm transition-shadow hover:shadow-card"
+              className="block h-10 w-10 overflow-hidden rounded-lg transition-shadow hover:inner-glow"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -42,7 +42,7 @@ export function TaskPhotoGallery({ taskId, canEdit }: TaskPhotoGalleryProps) {
               <button
                 onClick={() => deletePhoto.mutate({ photoId: photo.id, storagePath: photo.storage_path })}
                 disabled={deletePhoto.isPending}
-                className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-status-delayed text-white group-hover:flex"
+                className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-error text-background group-hover:flex"
                 aria-label="Delete photo"
               >
                 <Trash2 className="h-2.5 w-2.5" />
