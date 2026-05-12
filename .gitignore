@@ -46,3 +46,4 @@ public/workbox-*.js.map
 # supabase
 supabase/.branches
 supabase/.temp
+.env.development.local
