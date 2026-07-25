@@ -20,7 +20,10 @@ export function useBlock(blockId: string) {
            milestones (
              id, name, sort_order, status, progress_pct, planned_start, planned_end,
              actual_start, actual_end, block_id, created_at, updated_at,
-             checklist_tasks ( id, title, description, sort_order, status, assigned_to, milestone_id, created_at, updated_at )
+             checklist_tasks (
+               id, title, description, sort_order, status, assigned_to, milestone_id,
+               created_at, updated_at, marked_by, marked_at, verified_by, verified_at
+             )
            )`,
         )
         .eq('id', blockId)
@@ -97,6 +100,12 @@ export interface TaskRow {
   milestone_id: string
   created_at: string
   updated_at: string
+  /** Who reported the work as started (usually the site supervisor). */
+  marked_by: string | null
+  marked_at: string | null
+  /** Who signed the work off (site incharge or above). */
+  verified_by: string | null
+  verified_at: string | null
 }
 
 export interface MilestoneRow {

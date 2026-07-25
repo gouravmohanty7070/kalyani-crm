@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
@@ -35,6 +36,23 @@ export function useTeam(projectId: string) {
     },
     enabled: !!projectId,
   })
+}
+
+/**
+ * Returns a lookup that turns a profile id into a display name, for showing who
+ * marked or verified work. Falls back to null so callers can hide the label.
+ */
+export function useProjectMemberNames(projectId: string) {
+  const { data: team } = useTeam(projectId)
+
+  return useCallback(
+    (userId: string | null): string | null => {
+      if (!userId) return null
+      const member = team?.find((m) => m.user_id === userId)
+      return member?.profile?.full_name ?? null
+    },
+    [team],
+  )
 }
 
 export function useAddMember(projectId: string) {

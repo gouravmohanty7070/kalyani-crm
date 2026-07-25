@@ -1,5 +1,5 @@
 /**
- * Development seed script for Kalyani CRM.
+ * Development seed script for Kalyani - Construction Management.
  * Run with: npx ts-node supabase/seed/index.ts
  *
  * This inserts demo materials only — users/projects are created

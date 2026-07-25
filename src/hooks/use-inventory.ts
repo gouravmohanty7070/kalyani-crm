@@ -26,17 +26,62 @@ export interface InventoryRow {
   material: MaterialRow
 }
 
-export interface TransactionRow {
+export type TransactionType = 'received' | 'issued' | 'returned' | 'adjusted'
+
+/**
+ * A material transaction with every related label resolved, so the UI can state
+ * which material moved, and which block/milestone it moved to.
+ */
+export interface MaterialTransaction {
   id: string
   project_inventory_id: string
-  type: 'received' | 'issued' | 'returned' | 'adjusted'
+  type: TransactionType
   quantity: number
   block_id: string | null
   milestone_id: string | null
   notes: string | null
   logged_by: string
   created_at: string
+  material_id: string | null
+  material_name: string
+  material_unit: string
+  block_name: string | null
+  milestone_name: string | null
+  logged_by_name: string | null
 }
+
+/** Received vs issued totals for a single material within one project. */
+export interface MaterialFlow {
+  material_id: string
+  material_name: string
+  unit: string
+  received: number
+  issued: number
+  returned: number
+  net: number
+}
+
+interface TransactionQueryRow {
+  id: string
+  project_inventory_id: string
+  type: TransactionType
+  quantity: number | string
+  block_id: string | null
+  milestone_id: string | null
+  notes: string | null
+  logged_by: string
+  created_at: string
+  project_inventory: {
+    material_id: string
+    materials: { name: string; unit: string } | null
+  } | null
+  blocks: { name: string } | null
+  milestones: { name: string } | null
+  profiles: { full_name: string } | null
+}
+
+const TRANSACTION_SELECT =
+  '*, project_inventory(material_id, materials(name, unit)), blocks(name), milestones(name), profiles:logged_by(full_name)'
 
 export interface PurchaseRow {
   id: string
@@ -87,39 +132,116 @@ export function useProjectInventory(projectId: string) {
   })
 }
 
+/** Resolve the project_inventory row ids that belong to a project. */
+async function fetchInventoryIds(
+  supabase: ReturnType<typeof createClient>,
+  projectId: string,
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('project_inventory')
+    .select('id')
+    .eq('project_id', projectId)
+
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((row) => row.id)
+}
+
 export function useTransactions(projectId: string) {
   const supabase = createClient()
 
   return useQuery({
     queryKey: [TRANSACTIONS_KEY, projectId],
-    queryFn: async () => {
-      // Fetch all inventory rows for this project, then their transactions
-      const { data: inventoryIds, error: invErr } = await supabase
-        .from('project_inventory')
-        .select('id, material:materials(name)')
-        .eq('project_id', projectId)
-
-      if (invErr) throw new Error(invErr.message)
-      if (!inventoryIds || inventoryIds.length === 0) return []
-
-      const ids = inventoryIds.map((i) => i.id)
-      const materialNames = Object.fromEntries(
-        inventoryIds.map((i) => [i.id, (i.material as { name: string } | null)?.name ?? 'Unknown']),
-      )
+    queryFn: async (): Promise<MaterialTransaction[]> => {
+      const ids = await fetchInventoryIds(supabase, projectId)
+      if (ids.length === 0) return []
 
       const { data, error } = await supabase
         .from('material_transactions')
-        .select('*')
+        .select(TRANSACTION_SELECT)
         .in('project_inventory_id', ids)
         .order('created_at', { ascending: false })
-        .limit(100)
+        .limit(300)
 
       if (error) throw new Error(error.message)
 
-      return ((data ?? []) as TransactionRow[]).map((t) => ({
-        ...t,
-        material_name: materialNames[t.project_inventory_id] ?? 'Unknown',
+      return ((data ?? []) as unknown as TransactionQueryRow[]).map((row) => ({
+        id: row.id,
+        project_inventory_id: row.project_inventory_id,
+        type: row.type,
+        quantity: Number(row.quantity),
+        block_id: row.block_id,
+        milestone_id: row.milestone_id,
+        notes: row.notes,
+        logged_by: row.logged_by,
+        created_at: row.created_at,
+        material_id: row.project_inventory?.material_id ?? null,
+        material_name: row.project_inventory?.materials?.name ?? 'Unknown material',
+        material_unit: row.project_inventory?.materials?.unit ?? '',
+        block_name: row.blocks?.name ?? null,
+        milestone_name: row.milestones?.name ?? null,
+        // Non-privileged roles cannot read other profiles under RLS, so this can be null.
+        logged_by_name: row.profiles?.full_name ?? null,
       }))
+    },
+    enabled: !!projectId,
+  })
+}
+
+/**
+ * Received vs issued totals per material across the whole project history.
+ * Kept separate from `useTransactions` so the running totals stay accurate even
+ * though the transaction feed itself is capped.
+ */
+export function useMaterialFlow(projectId: string) {
+  const supabase = createClient()
+
+  return useQuery({
+    queryKey: [TRANSACTIONS_KEY, projectId, 'flow'],
+    queryFn: async (): Promise<MaterialFlow[]> => {
+      const { data: inventory, error: invErr } = await supabase
+        .from('project_inventory')
+        .select('id, material_id, materials(name, unit)')
+        .eq('project_id', projectId)
+
+      if (invErr) throw new Error(invErr.message)
+      if (!inventory || inventory.length === 0) return []
+
+      const ids = inventory.map((row) => row.id)
+
+      const { data, error } = await supabase
+        .from('material_transactions')
+        .select('project_inventory_id, type, quantity')
+        .in('project_inventory_id', ids)
+
+      if (error) throw new Error(error.message)
+
+      const flows = new Map<string, MaterialFlow>()
+      for (const row of inventory) {
+        const material = row.materials as { name: string; unit: string } | null
+        flows.set(row.id, {
+          material_id: row.material_id,
+          material_name: material?.name ?? 'Unknown material',
+          unit: material?.unit ?? '',
+          received: 0,
+          issued: 0,
+          returned: 0,
+          net: 0,
+        })
+      }
+
+      for (const tx of data ?? []) {
+        const flow = flows.get(tx.project_inventory_id)
+        if (!flow) continue
+        const qty = Number(tx.quantity)
+        if (tx.type === 'received') flow.received += qty
+        else if (tx.type === 'issued') flow.issued += qty
+        else if (tx.type === 'returned') flow.returned += qty
+      }
+
+      return [...flows.values()]
+        .map((flow) => ({ ...flow, net: flow.received + flow.returned - flow.issued }))
+        .filter((flow) => flow.received > 0 || flow.issued > 0 || flow.returned > 0)
+        .sort((a, b) => b.issued - a.issued || a.material_name.localeCompare(b.material_name))
     },
     enabled: !!projectId,
   })
@@ -132,7 +254,7 @@ export function useLogTransaction(projectId: string) {
   return useMutation({
     mutationFn: async (input: {
       material_id: string
-      type: 'received' | 'issued' | 'returned' | 'adjusted'
+      type: TransactionType
       quantity: number
       block_id?: string | null
       milestone_id?: string | null

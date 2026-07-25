@@ -2,15 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Building2, ClipboardList, Package, BarChart3, Settings } from 'lucide-react'
+import { Building2, ClipboardList, Package, BarChart3 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+// Account details and sign-out live in the top-right user menu, not here.
 const NAV_ITEMS = [
   { label: 'Projects', href: '/projects', icon: Building2 },
   { label: 'Daily Log', href: '/daily-log', icon: ClipboardList },
   { label: 'Materials', href: '/inventory', icon: Package },
   { label: 'Reports', href: '/reports', icon: BarChart3 },
-  { label: 'Settings', href: '/settings', icon: Settings },
 ]
 
 export function MobileNav() {

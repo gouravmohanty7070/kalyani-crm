@@ -8,8 +8,6 @@ import {
   ShoppingCart,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  Layers,
 } from 'lucide-react'
 import { Topbar } from '@/components/layout/Topbar'
 import { Button } from '@/components/ui/Button'
@@ -19,10 +17,13 @@ import { CardSkeleton } from '@/components/ui/Skeleton'
 import { StockLevelCard } from '@/components/inventory/StockLevelCard'
 import { MaterialTransactionForm } from '@/components/inventory/MaterialTransactionForm'
 import { PurchaseRequestForm } from '@/components/inventory/PurchaseRequestForm'
+import { TransactionList } from '@/components/inventory/TransactionList'
+import { MaterialFlowSummary } from '@/components/inventory/MaterialFlowSummary'
 import { useProjects } from '@/hooks/use-projects'
 import {
   useProjectInventory,
   useTransactions,
+  useMaterialFlow,
   useMaterials,
   usePurchaseRequests,
   useUpdatePurchaseStatus,
@@ -30,7 +31,7 @@ import {
 import { useUser } from '@/hooks/use-user'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
-import { formatDate, formatRelative } from '@/lib/utils'
+import { formatRelative } from '@/lib/utils'
 
 type Tab = 'stock' | 'transactions' | 'purchases'
 
@@ -52,13 +53,6 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: 'bg-error/10 text-error',
 }
 
-const TX_TYPE_COLORS: Record<string, string> = {
-  received: 'bg-status-completed/10 text-status-completed',
-  issued: 'bg-status-ongoing/10 text-primary',
-  returned: 'bg-status-delayed/10 text-status-delayed',
-  adjusted: 'bg-surface-container-higher text-muted',
-}
-
 export default function InventoryPage() {
   const { user, role, isLoading: userLoading } = useUser()
   const { data: projects, isLoading: projectsLoading } = useProjects()
@@ -72,6 +66,7 @@ export default function InventoryPage() {
 
   const { data: inventory, isLoading: invLoading } = useProjectInventory(selectedProjectId)
   const { data: transactions, isLoading: txLoading } = useTransactions(selectedProjectId)
+  const { data: materialFlows, isLoading: flowLoading } = useMaterialFlow(selectedProjectId)
   const { data: purchases, isLoading: prLoading } = usePurchaseRequests(selectedProjectId)
   const updatePurchase = useUpdatePurchaseStatus(selectedProjectId)
 
@@ -146,21 +141,21 @@ export default function InventoryPage() {
             {inventory && inventory.length > 0 && tab === 'stock' && (
               <div className="mb-5 grid grid-cols-3 gap-3">
                 <div className="rounded-xl bg-surface-container p-4 inner-glow">
-                  <p className="text-label text-text-muted">Tracked</p>
+                  <p className="text-label text-muted">Tracked</p>
                   <p className="mt-1 text-2xl font-bold text-on-surface">{inventory.length}</p>
-                  <p className="mt-0.5 text-xs text-text-muted">materials</p>
+                  <p className="mt-0.5 text-xs text-muted">materials</p>
                 </div>
                 <div className="rounded-xl bg-surface-container p-4 inner-glow">
-                  <p className="text-label text-text-muted">Critical</p>
+                  <p className="text-label text-muted">Critical</p>
                   <p className={`mt-1 text-2xl font-bold ${criticalCount > 0 ? 'text-status-delayed' : 'text-status-completed'}`}>
                     {criticalCount}
                   </p>
-                  <p className="mt-0.5 text-xs text-text-muted">below threshold</p>
+                  <p className="mt-0.5 text-xs text-muted">below threshold</p>
                 </div>
                 <div className="rounded-xl bg-surface-container p-4 inner-glow">
-                  <p className="text-label text-text-muted">Transactions</p>
+                  <p className="text-label text-muted">Transactions</p>
                   <p className="mt-1 text-2xl font-bold text-on-surface">{transactions?.length ?? 0}</p>
-                  <p className="mt-0.5 text-xs text-text-muted">total logged</p>
+                  <p className="mt-0.5 text-xs text-muted">recent entries</p>
                 </div>
               </div>
             )}
@@ -175,7 +170,7 @@ export default function InventoryPage() {
                     className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
                       tab === t.key
                         ? 'text-primary'
-                        : 'text-text-muted hover:text-on-surface'
+                        : 'text-muted hover:text-on-surface'
                     }`}
                   >
                     {t.label}
@@ -226,7 +221,7 @@ export default function InventoryPage() {
                   </div>
                 ) : !inventory || inventory.length === 0 ? (
                   <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
-                    <p className="text-sm text-text-muted">
+                    <p className="text-sm text-muted">
                       No inventory tracked yet. Use &quot;Receive&quot; to add stock.
                     </p>
                   </div>
@@ -242,49 +237,39 @@ export default function InventoryPage() {
 
             {/* Transactions Tab */}
             {tab === 'transactions' && (
-              <div>
-                {txLoading ? (
-                  <CardSkeleton />
-                ) : !transactions || transactions.length === 0 ? (
-                  <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
-                    <p className="text-sm text-text-muted">No transactions recorded yet.</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto rounded-xl bg-surface-container inner-glow">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-[rgba(56,58,55,0.5)]">
-                          <th className="px-4 py-3 text-label font-medium text-text-muted">Date</th>
-                          <th className="px-4 py-3 text-label font-medium text-text-muted">Material</th>
-                          <th className="px-4 py-3 text-label font-medium text-text-muted">Type</th>
-                          <th className="px-4 py-3 text-label font-medium text-text-muted">Qty</th>
-                          <th className="px-4 py-3 text-label font-medium text-text-muted">Notes</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {transactions.map((tx) => (
-                          <tr key={tx.id} className="border-b border-[rgba(56,58,55,0.3)]">
-                            <td className="px-4 py-3 text-text-muted">
-                              {formatDate(tx.created_at, 'dd MMM')}
-                            </td>
-                            <td className="px-4 py-3 font-medium text-on-surface">
-                              {tx.material_name}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${TX_TYPE_COLORS[tx.type] ?? ''}`}>
-                                {tx.type}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 font-medium text-on-surface">
-                              {Number(tx.quantity)}
-                            </td>
-                            <td className="px-4 py-3 text-text-muted">{tx.notes ?? '—'}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              <div className="space-y-4">
+                {canManageInventory && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setTxType('received')
+                        setTxFormOpen(true)
+                      }}
+                    >
+                      <ArrowDownToLine className="h-4 w-4" /> Receive
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setTxType('issued')
+                        setTxFormOpen(true)
+                      }}
+                    >
+                      <ArrowUpFromLine className="h-4 w-4" /> Issue
+                    </Button>
                   </div>
                 )}
+
+                <MaterialFlowSummary flows={materialFlows ?? []} isLoading={flowLoading} />
+
+                <TransactionList
+                  transactions={transactions ?? []}
+                  isLoading={txLoading}
+                  blocks={blocks ?? []}
+                />
               </div>
             )}
 
@@ -295,7 +280,7 @@ export default function InventoryPage() {
                   <CardSkeleton />
                 ) : !purchases || purchases.length === 0 ? (
                   <div className="rounded-xl bg-surface-container p-6 text-center inner-glow">
-                    <p className="text-sm text-text-muted">No purchase requests yet.</p>
+                    <p className="text-sm text-muted">No purchase requests yet.</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -307,14 +292,14 @@ export default function InventoryPage() {
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-on-surface">
                             {pr.material?.name ?? 'Unknown'}{' '}
-                            <span className="text-text-muted">
+                            <span className="text-muted">
                               — {Number(pr.quantity)} {pr.material?.unit}
                             </span>
                           </p>
                           {pr.notes && (
-                            <p className="mt-0.5 text-xs text-text-muted">{pr.notes}</p>
+                            <p className="mt-0.5 text-xs text-muted">{pr.notes}</p>
                           )}
-                          <p className="mt-0.5 text-xs text-text-muted">
+                          <p className="mt-0.5 text-xs text-muted">
                             {formatRelative(pr.created_at)}
                           </p>
                         </div>

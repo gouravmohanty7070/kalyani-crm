@@ -37,7 +37,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
           {project.location && (
             <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" />
               <span className="truncate">{project.location}</span>
             </div>
           )}
@@ -46,13 +46,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
             {project.client_name && (
               <div>
-                <p className="text-label text-text-muted">Client</p>
+                <p className="text-label text-muted">Client</p>
                 <p className="truncate text-sm text-on-surface">{project.client_name}</p>
               </div>
             )}
             {project.expected_end_date && (
               <div>
-                <p className="text-label text-text-muted">Deadline</p>
+                <p className="text-label text-muted">Deadline</p>
                 <p className="text-sm text-on-surface">{formatDate(project.expected_end_date)}</p>
               </div>
             )}
@@ -62,7 +62,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {project.budget != null && project.budget > 0 && (
             <div className="mt-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-label text-text-muted">Budget</span>
+                <span className="text-label text-muted">Budget</span>
                 <span className="font-medium text-on-surface">{formatCurrency(project.budget)}</span>
               </div>
               <ProgressBar value={project.progress_pct} size="sm" className="mt-1" />
@@ -71,7 +71,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
           {/* Footer */}
           <div className="mt-4 flex items-center justify-between border-t border-[rgba(56,58,55,0.5)] pt-3">
-            <div className="flex items-center gap-3 text-xs text-text-muted">
+            <div className="flex items-center gap-3 text-xs text-muted">
               <span className="flex items-center gap-1">
                 <Building2 className="h-3.5 w-3.5" />
                 {blockCount}

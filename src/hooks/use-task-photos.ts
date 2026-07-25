@@ -27,21 +27,22 @@ export function useTaskPhotos(taskId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('task_photos')
-        .select('id, task_id, storage_path, caption, uploaded_by, created_at')
+        .select('id, task_id, storage_path, caption, uploaded_by, created_at, profiles(full_name)')
         .eq('task_id', taskId)
         .order('created_at', { ascending: false })
 
       if (error) throw new Error(error.message)
 
       const photos: TaskPhoto[] = (data ?? []).map((row) => {
+        const { profiles, ...photo } = row
         const { data: urlData } = supabase.storage
           .from('task-photos')
-          .getPublicUrl(row.storage_path)
+          .getPublicUrl(photo.storage_path)
 
         return {
-          ...row,
+          ...photo,
           url: urlData.publicUrl,
-          uploader_name: null,
+          uploader_name: profiles?.full_name ?? null,
         }
       })
 
@@ -66,7 +67,6 @@ export function useUploadTaskPhoto(taskId: string) {
     }) => {
       const compressed = await compressImage(file)
       const result = await uploadTaskPhoto(compressed, taskId, userId)
-      if (!result) throw new Error('Failed to upload photo')
 
       const supabase = createClient()
       const { error } = await supabase

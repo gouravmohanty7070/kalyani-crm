@@ -4,7 +4,9 @@ import { createClient } from '@/lib/supabase/server'
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/projects'
+  const rawNext = searchParams.get('next') ?? '/projects'
+  // Only allow relative internal paths so `next` can't be used as an open redirect.
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/projects'
 
   if (code) {
     const supabase = await createClient()

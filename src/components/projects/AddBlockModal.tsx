@@ -87,7 +87,7 @@ export function AddBlockModal({ isOpen, onClose, projectId, nextSortOrder }: Add
           autoFocus
           {...register('name')}
         />
-        <p className="text-xs text-text-muted">
+        <p className="text-xs text-muted">
           6 milestones (Foundation → Pre-Plaster) and ~40 checklist tasks will be added automatically.
         </p>
       </form>

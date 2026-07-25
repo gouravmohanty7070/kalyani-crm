@@ -8,10 +8,9 @@ import { Lightbox } from '@/components/ui/Lightbox'
 
 interface TaskPhotoGalleryProps {
   taskId: string
-  canEdit: boolean
 }
 
-export function TaskPhotoGallery({ taskId, canEdit }: TaskPhotoGalleryProps) {
+export function TaskPhotoGallery({ taskId }: TaskPhotoGalleryProps) {
   const { data: photos } = useTaskPhotos(taskId)
   const deletePhoto = useDeleteTaskPhoto(taskId)
   const { user, role } = useUser()
@@ -19,8 +18,10 @@ export function TaskPhotoGallery({ taskId, canEdit }: TaskPhotoGalleryProps) {
 
   if (!photos || photos.length === 0) return null
 
+  // Storage RLS only lets a user delete files under their own folder, so the
+  // uploader is the one who can remove a photo (leadership excepted).
   const canDeletePhoto = (photo: TaskPhoto) =>
-    canEdit && (photo.uploaded_by === user?.id || role === 'owner' || role === 'project_manager')
+    photo.uploaded_by === user?.id || role === 'owner' || role === 'project_manager'
 
   return (
     <>

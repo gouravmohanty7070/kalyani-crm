@@ -18,13 +18,26 @@ export function useUpdateTaskStatus() {
         .eq('id', taskId)
 
       if (error) throw new Error(error.message)
+      return status
     },
-    onSuccess: () => {
+    onSuccess: (status) => {
+      if (status === 'ongoing') {
+        toast.success('Marked in progress — awaiting verification')
+      } else if (status === 'completed') {
+        toast.success('Verified and completed')
+      }
       queryClient.invalidateQueries({ queryKey: [BLOCKS_KEY] })
       queryClient.invalidateQueries({ queryKey: [PROJECTS_KEY] })
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update task')
+      // The database trigger blocks supervisors from completing a task; surface
+      // that as guidance rather than a raw Postgres error.
+      const message = err instanceof Error ? err.message : 'Failed to update task'
+      toast.error(
+        message.includes('Supervisors can mark')
+          ? 'Only a site incharge can verify and complete a task.'
+          : message,
+      )
     },
   })
 }

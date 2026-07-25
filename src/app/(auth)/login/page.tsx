@@ -48,7 +48,7 @@ function LoginForm() {
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
         <h1 className="font-headline text-2xl font-bold text-primary">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-muted">Sign in to your Kalyani CRM account</p>
+        <p className="mt-1.5 text-sm text-muted">Sign in to your Kalyani account</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -82,6 +82,15 @@ function LoginForm() {
           error={errors.password?.message}
           {...register('password')}
         />
+
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs font-medium text-primary hover:text-primary-container"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
         <Button type="submit" className="mt-2 w-full" size="lg" isLoading={isSubmitting}>
           Sign In

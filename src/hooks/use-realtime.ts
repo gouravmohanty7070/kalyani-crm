@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
@@ -21,9 +21,15 @@ interface UseRealtimeOptions {
 
 export function useRealtime({ table, filter, queryKeys }: UseRealtimeOptions) {
   const queryClient = useQueryClient()
-  const supabase = createClient()
+
+  // Callers commonly pass an inline array literal, which is a new reference on
+  // every render. Reading the keys through a ref keeps the subscription effect
+  // from resubscribing constantly (each resubscribe reopens the WebSocket).
+  const queryKeysRef = useRef(queryKeys)
+  queryKeysRef.current = queryKeys
 
   useEffect(() => {
+    const supabase = createClient()
     const channelName = `realtime:${table}${filter ? `:${filter}` : ''}`
 
     const channel = supabase
@@ -37,7 +43,7 @@ export function useRealtime({ table, filter, queryKeys }: UseRealtimeOptions) {
           filter,
         },
         (_payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
-          queryKeys.forEach((key) => {
+          queryKeysRef.current.forEach((key) => {
             queryClient.invalidateQueries({ queryKey: key })
           })
         },
@@ -47,7 +53,7 @@ export function useRealtime({ table, filter, queryKeys }: UseRealtimeOptions) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [table, filter, queryKeys, queryClient, supabase])
+  }, [table, filter, queryClient])
 }
 
 export function useProjectsListRealtime() {

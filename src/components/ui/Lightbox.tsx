@@ -107,7 +107,7 @@ export function Lightbox({ images, currentIndex, onClose, onNavigate }: Lightbox
             {image.createdAt && <span>{formatDate(image.createdAt, 'dd MMM yyyy, HH:mm')}</span>}
           </p>
           {images.length > 1 && (
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-1 text-xs text-muted">
               {currentIndex + 1} / {images.length}
             </p>
           )}

@@ -1,6 +1,6 @@
 {
-  "name": "Kalyani CRM",
-  "short_name": "KalyaniCRM",
+  "name": "Kalyani - Construction Management",
+  "short_name": "Kalyani",
   "description": "Civil Construction Project Management — Track progress, manage materials, and run your site efficiently.",
   "start_url": "/projects",
   "display": "standalone",

@@ -117,11 +117,15 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          marked_at: string | null
+          marked_by: string | null
           milestone_id: string
           sort_order: number
           status: Database["public"]["Enums"]["task_status"]
           title: string
           updated_at: string
+          verified_at: string | null
+          verified_by: string | null
         }
         Insert: {
           assigned_to?: string | null
@@ -130,11 +134,15 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          marked_at?: string | null
+          marked_by?: string | null
           milestone_id: string
           sort_order?: number
           status?: Database["public"]["Enums"]["task_status"]
           title: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Update: {
           assigned_to?: string | null
@@ -143,11 +151,15 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          marked_at?: string | null
+          marked_by?: string | null
           milestone_id?: string
           sort_order?: number
           status?: Database["public"]["Enums"]["task_status"]
           title?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: [
           {
@@ -165,51 +177,161 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "checklist_tasks_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "checklist_tasks_milestone_id_fkey"
             columns: ["milestone_id"]
             isOneToOne: false
             referencedRelation: "milestones"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "checklist_tasks_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_log_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          daily_log_id: string
+          from_status: Database["public"]["Enums"]["daily_log_status"] | null
+          id: string
+          note: string | null
+          to_status: Database["public"]["Enums"]["daily_log_status"]
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          daily_log_id: string
+          from_status?: Database["public"]["Enums"]["daily_log_status"] | null
+          id?: string
+          note?: string | null
+          to_status: Database["public"]["Enums"]["daily_log_status"]
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          daily_log_id?: string
+          from_status?: Database["public"]["Enums"]["daily_log_status"] | null
+          id?: string
+          note?: string | null
+          to_status?: Database["public"]["Enums"]["daily_log_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_log_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_log_events_daily_log_id_fkey"
+            columns: ["daily_log_id"]
+            isOneToOne: false
+            referencedRelation: "daily_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_log_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          daily_log_id: string
+          id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          daily_log_id: string
+          id?: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          daily_log_id?: string
+          id?: string
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_log_photos_daily_log_id_fkey"
+            columns: ["daily_log_id"]
+            isOneToOne: false
+            referencedRelation: "daily_logs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_log_photos_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       daily_logs: {
         Row: {
+          approved_at: string | null
           approved_by: string | null
           created_at: string
           id: string
           log_date: string
           project_id: string
           status: Database["public"]["Enums"]["daily_log_status"]
+          submitted_at: string | null
           submitted_by: string
           summary: string | null
           updated_at: string
+          verified_at: string | null
           verified_by: string | null
           weather: string | null
         }
         Insert: {
+          approved_at?: string | null
           approved_by?: string | null
           created_at?: string
           id?: string
           log_date: string
           project_id: string
           status?: Database["public"]["Enums"]["daily_log_status"]
+          submitted_at?: string | null
           submitted_by: string
           summary?: string | null
           updated_at?: string
+          verified_at?: string | null
           verified_by?: string | null
           weather?: string | null
         }
         Update: {
+          approved_at?: string | null
           approved_by?: string | null
           created_at?: string
           id?: string
           log_date?: string
           project_id?: string
           status?: Database["public"]["Enums"]["daily_log_status"]
+          submitted_at?: string | null
           submitted_by?: string
           summary?: string | null
           updated_at?: string
+          verified_at?: string | null
           verified_by?: string | null
           weather?: string | null
         }
@@ -528,6 +650,57 @@ export type Database = {
         }
         Relationships: []
       }
+      project_documents: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          mime_type: string | null
+          name: string
+          project_id: string
+          size_bytes: number | null
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          mime_type?: string | null
+          name: string
+          project_id: string
+          size_bytes?: number | null
+          storage_path: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          mime_type?: string | null
+          name?: string
+          project_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_inventory: {
         Row: {
           available_qty: number
@@ -821,6 +994,7 @@ export type Database = {
         Returns: string
       }
       get_current_user_role: { Args: never; Returns: string }
+      get_task_actor_role: { Args: { p_task_id: string }; Returns: string }
       get_user_role_in_project: {
         Args: { p_project_id: string }
         Returns: string
@@ -852,6 +1026,7 @@ export type Database = {
         | "reports"
         | "achievements"
         | "requests"
+        | "documents"
       notification_type:
         | "task_completed"
         | "milestone_completed"
@@ -867,6 +1042,11 @@ export type Database = {
         | "weekly_report"
         | "project_achievement"
         | "project_completed"
+        | "task_verified"
+        | "document_uploaded"
+        | "log_verified"
+        | "log_approved"
+        | "task_in_progress"
       project_status: "planning" | "active" | "on_hold" | "completed"
       purchase_status: "pending" | "approved" | "rejected"
       purchase_urgency: "low" | "medium" | "high"
@@ -1019,6 +1199,7 @@ export const Constants = {
         "reports",
         "achievements",
         "requests",
+        "documents",
       ],
       notification_type: [
         "task_completed",
@@ -1035,6 +1216,11 @@ export const Constants = {
         "weekly_report",
         "project_achievement",
         "project_completed",
+        "task_verified",
+        "document_uploaded",
+        "log_verified",
+        "log_approved",
+        "task_in_progress",
       ],
       project_status: ["planning", "active", "on_hold", "completed"],
       purchase_status: ["pending", "approved", "rejected"],

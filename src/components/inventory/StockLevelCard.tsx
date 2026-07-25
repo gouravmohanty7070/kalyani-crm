@@ -7,7 +7,7 @@ function getStockStatus(
   threshold: number | null,
 ): { label: string; color: string; barColor: string } {
   if (!threshold || threshold === 0) {
-    return { label: 'N/A', color: 'bg-surface-container-higher text-text-muted', barColor: 'bg-surface-container-higher' }
+    return { label: 'N/A', color: 'bg-surface-container-higher text-muted', barColor: 'bg-surface-container-higher' }
   }
 
   const ratio = available / threshold
@@ -52,7 +52,7 @@ export function StockLevelCard({ item }: StockLevelCardProps) {
           />
         </div>
         {material.reorder_threshold != null && material.reorder_threshold > 0 && (
-          <p className="mt-1 text-[10px] text-text-muted">
+          <p className="mt-1 text-[10px] text-muted">
             Threshold: {material.reorder_threshold} {material.unit}
           </p>
         )}
@@ -61,12 +61,12 @@ export function StockLevelCard({ item }: StockLevelCardProps) {
       {/* Metrics */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <p className="text-label text-text-muted">Available</p>
-          <p className="text-sm font-semibold text-on-surface">{available} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
+          <p className="text-label text-muted">Available</p>
+          <p className="text-sm font-semibold text-on-surface">{available} <span className="text-xs font-normal text-muted">{material.unit}</span></p>
         </div>
         <div>
-          <p className="text-label text-text-muted">Used</p>
-          <p className="text-sm font-semibold text-on-surface">{used} <span className="text-xs font-normal text-text-muted">{material.unit}</span></p>
+          <p className="text-label text-muted">Used</p>
+          <p className="text-sm font-semibold text-on-surface">{used} <span className="text-xs font-normal text-muted">{material.unit}</span></p>
         </div>
       </div>
     </div>

@@ -2,9 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import { format } from 'date-fns'
-import { ClipboardList, ChevronRight } from 'lucide-react'
+import { ClipboardList, ChevronRight, CalendarX2 } from 'lucide-react'
 import { Topbar } from '@/components/layout/Topbar'
-import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Input, Select } from '@/components/ui/Input'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -31,6 +30,10 @@ export default function DailyLogPage() {
 
   const [selectedProjectId, setSelectedProjectId] = useState('')
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'))
+
+  // A daily log can never be dated in the future — the database enforces this too.
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const isFutureDate = selectedDate > today
 
   const { data: log, isLoading: logLoading } = useDailyLog(selectedProjectId, selectedDate)
   const { data: history } = useDailyLogHistory(selectedProjectId)
@@ -81,8 +84,11 @@ export default function DailyLogPage() {
 
   const isSupervisor = userProjectRole === 'supervisor'
   const canSubmit = isSupervisor || userProjectRole === 'site_engineer'
-  const showForm = canSubmit && (!log || log.status === 'draft')
-  const showView = log && log.status !== 'draft'
+  // Only your own draft can be edited — someone else's draft must not be
+  // pre-loaded into the form, and photos must never attach to their log.
+  const ownDraft = log && log.status === 'draft' && log.submitted_by === user?.id ? log : undefined
+  const showForm = !isFutureDate && canSubmit && (!log || log.status === 'draft')
+  const showView = !isFutureDate && log && log.status !== 'draft'
 
   return (
     <>
@@ -105,8 +111,10 @@ export default function DailyLogPage() {
           <Input
             label="Date"
             type="date"
+            max={today}
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
+            error={isFutureDate ? 'Future dates are not allowed' : undefined}
           />
         </div>
 
@@ -116,6 +124,19 @@ export default function DailyLogPage() {
             title="Select a project"
             description="Choose a project above to view or submit a daily log."
           />
+        ) : isFutureDate ? (
+          <div className="flex items-start gap-3 rounded-xl bg-surface-container p-5 inner-glow">
+            <CalendarX2 className="mt-0.5 h-5 w-5 shrink-0 text-status-delayed" />
+            <div>
+              <p className="text-sm font-medium text-on-surface">
+                This date is in the future
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                A daily log records work that has already happened, so it can only be dated{' '}
+                {formatDate(today, 'dd MMM yyyy')} or earlier. Pick an earlier date to continue.
+              </p>
+            </div>
+          </div>
         ) : logLoading ? (
           <div className="space-y-4">
             <CardSkeleton />
@@ -125,20 +146,24 @@ export default function DailyLogPage() {
           <DailyLogView log={log!} userRole={userProjectRole} projectId={selectedProjectId} />
         ) : showForm ? (
           <DailyLogForm
+            // Remount on project/date change so no state (including the draft
+            // id photos attach to) leaks between logs.
+            key={`${selectedProjectId}-${selectedDate}`}
             projectId={selectedProjectId}
             date={selectedDate}
             blocks={blocks ?? []}
+            draftId={ownDraft?.id ?? null}
             draft={
-              log?.status === 'draft'
+              ownDraft
                 ? {
-                    weather: log.weather ?? '',
-                    summary: log.summary ?? '',
-                    attendance: log.attendance_records.map((a) => ({
+                    weather: ownDraft.weather ?? '',
+                    summary: ownDraft.summary ?? '',
+                    attendance: ownDraft.attendance_records.map((a) => ({
                       worker_type: a.worker_type,
                       count: a.count,
                       notes: a.notes ?? '',
                     })),
-                    work_entries: log.daily_work_entries.map((w) => ({
+                    work_entries: ownDraft.daily_work_entries.map((w) => ({
                       block_id: w.block_id,
                       milestone_id: w.milestone_id,
                       description: w.description,
@@ -149,7 +174,7 @@ export default function DailyLogPage() {
           />
         ) : (
           <div className="rounded-xl bg-surface-container p-5 text-center inner-glow">
-            <p className="text-sm text-text-muted">
+            <p className="text-sm text-muted">
               No daily log for this date. Only supervisors and engineers can submit logs.
             </p>
           </div>
@@ -158,7 +183,7 @@ export default function DailyLogPage() {
         {/* Recent history */}
         {selectedProjectId && history && history.length > 0 && (
           <div className="mt-8">
-            <h3 className="mb-3 text-label text-text-muted">Recent Logs</h3>
+            <h3 className="mb-3 text-label text-muted">Recent Logs</h3>
             <div className="space-y-2">
               {history.map((h) => {
                 const variant = STATUS_VARIANT_MAP[h.status] ?? 'default'
@@ -166,21 +191,27 @@ export default function DailyLogPage() {
                   <button
                     key={h.id}
                     onClick={() => setSelectedDate(h.log_date)}
-                    className="flex w-full items-center justify-between rounded-xl bg-surface-container p-3.5 text-left inner-glow transition-colors hover:bg-surface-container-high"
+                    className="flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-xl bg-surface-container p-3.5 text-left inner-glow transition-colors hover:bg-surface-container-high"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium text-on-surface">
                         {formatDate(h.log_date, 'EEE, dd MMM yyyy')}
                       </p>
+                      {h.submitted_at && (
+                        <p className="mt-0.5 text-xs text-muted">
+                          Submitted {formatDate(h.submitted_at, 'dd MMM yyyy')} at{' '}
+                          {formatDate(h.submitted_at, 'h:mm a')}
+                        </p>
+                      )}
                       {h.summary && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-text-muted">{h.summary}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-muted">{h.summary}</p>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <Badge variant={variant} className="capitalize">
                         {h.status}
                       </Badge>
-                      <ChevronRight className="h-4 w-4 text-text-muted" />
+                      <ChevronRight className="h-4 w-4 text-muted" />
                     </div>
                   </button>
                 )

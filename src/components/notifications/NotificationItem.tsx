@@ -8,6 +8,7 @@ import {
   BarChart3,
   Trophy,
   ShoppingCart,
+  FileText,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Notification } from '@/hooks/use-notifications'
@@ -23,6 +24,7 @@ const CATEGORY_CONFIG: Record<
   reports: { icon: BarChart3, className: 'text-primary bg-primary/10' },
   achievements: { icon: Trophy, className: 'text-primary bg-primary/10' },
   requests: { icon: ShoppingCart, className: 'text-status-delayed bg-status-delayed/15' },
+  documents: { icon: FileText, className: 'text-status-ongoing bg-status-ongoing/15' },
 }
 
 function relativeTime(dateStr: string): string {
@@ -72,7 +74,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
           {notification.title}
         </p>
         <p className="mt-0.5 line-clamp-2 text-xs text-muted">{notification.body}</p>
-        <p className="mt-1 text-[11px] text-text-muted">{relativeTime(notification.created_at)}</p>
+        <p className="mt-1 text-[11px] text-muted">{relativeTime(notification.created_at)}</p>
       </div>
     </button>
   )

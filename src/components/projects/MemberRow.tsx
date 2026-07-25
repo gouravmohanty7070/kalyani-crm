@@ -1,7 +1,7 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { getInitials } from '@/lib/utils'
+import { Avatar } from '@/components/ui/Avatar'
 import { useUpdateMemberRole, useRemoveMember, type TeamMember } from '@/hooks/use-team'
 import type { Enums } from '@/types/database'
 import { ROLE_LABELS, ROLE_COLORS } from '@/constants/roles'
@@ -56,19 +56,16 @@ export function MemberRow({
 
   return (
     <div className="flex items-center gap-3 rounded-xl bg-surface-container p-3.5 inner-glow">
-      {/* Avatar */}
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-sm font-semibold text-on-surface">
-        {getInitials(name)}
-      </div>
+      <Avatar name={name} url={member.profile?.avatar_url} size={36} />
 
       {/* Name */}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-on-surface">
           {name}
-          {isCurrentUser && <span className="ml-1 text-xs text-text-muted">(you)</span>}
+          {isCurrentUser && <span className="ml-1 text-xs text-muted">(you)</span>}
         </p>
         {member.profile?.phone && (
-          <p className="truncate text-xs text-text-muted">{member.profile.phone}</p>
+          <p className="truncate text-xs text-muted">{member.profile.phone}</p>
         )}
       </div>
 
@@ -97,7 +94,7 @@ export function MemberRow({
         <button
           onClick={handleRemove}
           disabled={removeMember.isPending}
-          className="shrink-0 rounded p-1 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
+          className="shrink-0 rounded p-1 text-muted transition-colors hover:bg-error/10 hover:text-error"
           aria-label={`Remove ${name}`}
         >
           <X className="h-4 w-4" />

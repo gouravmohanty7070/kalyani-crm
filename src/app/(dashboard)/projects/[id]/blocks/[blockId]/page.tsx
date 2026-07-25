@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Topbar } from '@/components/layout/Topbar'
 import { BlockDetailClient } from '@/components/projects/BlockDetailClient'
+import type { UserRole } from '@/types/roles'
 
 interface BlockDetailPageProps {
   params: Promise<{ id: string; blockId: string }>
@@ -26,9 +27,8 @@ export default async function BlockDetailPage({ params }: BlockDetailPageProps) 
 
   const members = (project.project_members ?? []) as { user_id: string; role: string }[]
   const myRole = user
-    ? members.find((m) => m.user_id === user.id)?.role ?? null
+    ? ((members.find((m) => m.user_id === user.id)?.role ?? null) as UserRole | null)
     : null
-  const canEdit = myRole === 'owner' || myRole === 'project_manager' || myRole === 'site_engineer'
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function BlockDetailPage({ params }: BlockDetailPageProps) 
         blockId={blockId}
         projectId={projectId}
         projectName={project.name}
-        canEdit={canEdit}
+        role={myRole}
       />
     </>
   )

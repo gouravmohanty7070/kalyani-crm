@@ -16,7 +16,6 @@ export const config = {
     '/daily-log/:path*',
     '/inventory/:path*',
     '/reports/:path*',
-    '/settings/:path*',
     '/login',
     '/signup',
   ],

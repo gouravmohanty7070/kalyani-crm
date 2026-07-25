@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from './Button'
@@ -35,6 +36,9 @@ export function Modal({
   className,
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => setMounted(true), [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -51,9 +55,12 @@ export function Modal({
     }
   }, [isOpen, onClose])
 
-  if (!isOpen) return null
+  if (!isOpen || !mounted) return null
 
-  return (
+  // Portalled to <body> because triggers can sit inside the sticky topbar or a
+  // transformed card, both of which create stacking contexts that would let the
+  // fixed bottom nav paint over the dialog.
+  return createPortal(
     <div
       ref={overlayRef}
       style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 0 }}
@@ -115,7 +122,8 @@ export function Modal({
           <div style={{ flexShrink: 0 }} className="border-t border-[rgba(56,58,55,0.5)] p-4 sm:p-5">{footer}</div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

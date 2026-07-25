@@ -4,16 +4,16 @@ import '@/styles/globals.css'
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Kalyani CRM',
-    default: 'Kalyani CRM',
+    template: '%s | Kalyani',
+    default: 'Kalyani — Construction Management',
   },
-  description: 'Construction site management CRM for civil projects',
+  description: 'Construction management for civil projects',
   manifest: '/manifest.json',
-  applicationName: 'Kalyani CRM',
+  applicationName: 'Kalyani - Construction Management',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Kalyani CRM',
+    title: 'Kalyani',
   },
   formatDetection: {
     telephone: false,

@@ -1,67 +1,57 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { BellOff, CheckCheck } from 'lucide-react'
+import { Popover } from '@/components/ui/Popover'
 import { useNotifications, useMarkAsRead } from '@/hooks/use-notifications'
 import { NotificationItem } from './NotificationItem'
-import { useRouter } from 'next/navigation'
 import type { Notification } from '@/hooks/use-notifications'
 
 interface NotificationPanelProps {
+  anchorRef: React.RefObject<HTMLElement | null>
   open: boolean
   onClose: () => void
 }
 
-export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
+export function NotificationPanel({ anchorRef, open, onClose }: NotificationPanelProps) {
   const { data: notifications = [], isLoading } = useNotifications(20)
   const markAsRead = useMarkAsRead()
   const router = useRouter()
 
-  useEffect(() => {
-    if (!open) return
-    function handleClickOutside(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose()
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [open, onClose])
-
-  if (!open) return null
+  const hasUnread = notifications.some((n) => !n.is_read)
 
   function handleNotificationClick(notification: Notification) {
     if (!notification.is_read) {
       markAsRead.mutate({ ids: [notification.id] })
     }
     onClose()
-    const url = getUrl(notification)
-    router.push(url)
-  }
-
-  function handleMarkAllRead() {
-    markAsRead.mutate({ all: true })
+    router.push(getUrl(notification))
   }
 
   return (
-    <div
-      ref={panelRef}
-      className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl bg-surface-container inner-glow sm:w-96"
+    <Popover
+      anchorRef={anchorRef}
+      open={open}
+      onClose={onClose}
+      width={384}
+      label="Notifications"
+      className="flex flex-col"
     >
-      <div className="flex items-center justify-between border-b border-[rgba(56,58,55,0.5)] px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-[rgba(56,58,55,0.5)] px-4 py-3">
         <h3 className="font-headline text-sm font-semibold text-on-surface">Notifications</h3>
-        <button
-          onClick={handleMarkAllRead}
-          className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-container"
-          disabled={markAsRead.isPending}
-        >
-          <CheckCheck className="h-3.5 w-3.5" />
-          Mark all read
-        </button>
+        {hasUnread && (
+          <button
+            onClick={() => markAsRead.mutate({ all: true })}
+            className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 hover:text-primary-container disabled:opacity-50"
+            disabled={markAsRead.isPending}
+          >
+            <CheckCheck className="h-3.5 w-3.5" />
+            Mark all read
+          </button>
+        )}
       </div>
 
-      <div className="max-h-[400px] overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -83,14 +73,16 @@ export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
           </div>
         )}
       </div>
-    </div>
+    </Popover>
   )
 }
 
 function getUrl(notification: Notification): string {
   const meta = notification.metadata
-  if (meta?.task_id && meta?.block) return '/projects'
-  if (meta?.milestone_id) return '/projects'
-  if (notification.project_id) return `/projects/${notification.project_id}`
+  const projectId = typeof meta?.project_id === 'string' ? meta.project_id : notification.project_id
+
+  if (typeof meta?.daily_log_id === 'string') return '/daily-log'
+  if (meta?.material || meta?.qty) return '/inventory'
+  if (projectId) return `/projects/${projectId}`
   return '/projects'
 }

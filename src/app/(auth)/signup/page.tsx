@@ -44,7 +44,7 @@ export default function SignupPage() {
     }
 
     if (data.session) {
-      toast.success('Account created! Welcome to Kalyani CRM.')
+      toast.success('Account created! Welcome to Kalyani.')
       window.location.href = '/projects'
     } else {
       setAwaitingConfirmation(true)
@@ -82,7 +82,7 @@ export default function SignupPage() {
     <div className="animate-fade-in">
       <div className="mb-8 text-center">
         <h1 className="font-headline text-2xl font-bold text-primary">Create account</h1>
-        <p className="mt-1.5 text-sm text-muted">Join Kalyani CRM to manage your projects</p>
+        <p className="mt-1.5 text-sm text-muted">Join Kalyani to manage your projects</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>

@@ -45,6 +45,40 @@ export function useCreateMilestone() {
   })
 }
 
+export function useReorderMilestones() {
+  const queryClient = useQueryClient()
+  const supabase = createClient()
+
+  return useMutation({
+    mutationFn: async ({ orderedIds }: { orderedIds: string[] }) => {
+      const results = await Promise.allSettled(
+        orderedIds.map((id, index) =>
+          supabase.from('milestones').update({ sort_order: index }).eq('id', id),
+        ),
+      )
+
+      const rejected = results.filter((r) => r.status === 'rejected').length
+      const failed = results.filter(
+        (r) => r.status === 'fulfilled' && r.value.error,
+      ).length
+
+      if (rejected + failed > 0) {
+        throw new Error(
+          `Could not reorder ${rejected + failed} milestone(s). Please refresh and try again.`,
+        )
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [BLOCKS_KEY] })
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to reorder milestones')
+      // Snap back to the server order so the UI never lies about the saved state.
+      queryClient.invalidateQueries({ queryKey: [BLOCKS_KEY] })
+    },
+  })
+}
+
 export function useDeleteMilestone() {
   const queryClient = useQueryClient()
   const supabase = createClient()

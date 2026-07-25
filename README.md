@@ -1,6 +1,6 @@
-# Kalyani CRM
+# Kalyani - Construction Management
 
-Production-grade construction site management CRM built with Next.js 14, TypeScript, and Supabase.
+Production-grade construction site management app built with Next.js 14, TypeScript, and Supabase.
 
 ## Tech Stack
 

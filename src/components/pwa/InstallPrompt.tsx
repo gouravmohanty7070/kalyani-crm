@@ -69,13 +69,13 @@ export function InstallPrompt() {
       <div className="flex items-center gap-3 rounded-xl bg-surface-container inner-glow p-4">
         <Image
           src="/logo.png"
-          alt="Kalyani CRM"
+          alt="Kalyani"
           width={40}
           height={40}
           className="shrink-0 rounded-lg"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-on-surface">Install Kalyani CRM</p>
+          <p className="text-sm font-semibold text-on-surface">Install Kalyani</p>
           <p className="text-xs text-muted">Quick access from your home screen</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

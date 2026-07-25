@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus, Trash2, Save, Send, CloudSun } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { format } from 'date-fns'
+import { Plus, Trash2, Save, Send, CloudSun, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea, Select } from '@/components/ui/Input'
+import { DailyLogPhotoUpload } from '@/components/daily-log/DailyLogPhotoUpload'
 import { useSubmitDailyLog, type SubmitDailyLogInput } from '@/hooks/use-daily-logs'
+import { formatDate } from '@/lib/utils'
 
 const WORKER_TYPES = [
   { value: 'concrete', label: 'Concrete' },
@@ -39,6 +42,8 @@ interface DailyLogFormProps {
   projectId: string
   date: string
   blocks: BlockOption[]
+  /** Id of the existing draft row, when one has already been saved. */
+  draftId?: string | null
   draft?: {
     weather: string
     summary: string
@@ -47,11 +52,25 @@ interface DailyLogFormProps {
   }
 }
 
-export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormProps) {
+export function DailyLogForm({ projectId, date, blocks, draftId, draft }: DailyLogFormProps) {
   const submitLog = useSubmitDailyLog()
 
   const [weather, setWeather] = useState(draft?.weather ?? '')
   const [summary, setSummary] = useState(draft?.summary ?? '')
+
+  // Null on the first render so the server-rendered markup matches.
+  const [now, setNow] = useState<Date | null>(null)
+  const [logId, setLogId] = useState<string | null>(draftId ?? null)
+
+  useEffect(() => {
+    setNow(new Date())
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (draftId) setLogId(draftId)
+  }, [draftId])
 
   const [attendance, setAttendance] = useState<AttendanceEntry[]>(
     draft?.attendance?.length
@@ -103,36 +122,74 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
     return blocks.find((b) => b.id === blockId)?.milestones ?? []
   }
 
-  async function handleSubmit(status: 'draft' | 'submitted') {
-    const filteredAttendance = attendance.filter((a) => a.count > 0)
-    const filteredWork = workEntries.filter((w) => w.description.trim())
-
-    const input: SubmitDailyLogInput = {
+  function buildInput(status: 'draft' | 'submitted'): SubmitDailyLogInput {
+    return {
       project_id: projectId,
       log_date: date,
       weather,
       summary,
       status,
-      attendance: filteredAttendance.map((a) => ({
-        worker_type: a.worker_type,
-        count: a.count,
-        notes: a.notes || undefined,
-      })),
-      work_entries: filteredWork.map((w) => ({
-        block_id: w.block_id,
-        milestone_id: w.milestone_id,
-        description: w.description,
-      })),
+      attendance: attendance
+        .filter((a) => a.count > 0)
+        .map((a) => ({
+          worker_type: a.worker_type,
+          count: a.count,
+          notes: a.notes || undefined,
+        })),
+      work_entries: workEntries
+        .filter((w) => w.description.trim())
+        .map((w) => ({
+          block_id: w.block_id,
+          milestone_id: w.milestone_id,
+          description: w.description,
+        })),
     }
+  }
 
-    await submitLog.mutateAsync(input)
+  async function handleSubmit(status: 'draft' | 'submitted') {
+    const saved = await submitLog.mutateAsync(buildInput(status)).catch(() => null)
+    if (saved) setLogId(saved.id)
+  }
+
+  /** Photos need a row to attach to, so save the log as a draft on demand. */
+  async function ensureDailyLogId(): Promise<string | null> {
+    if (logId) return logId
+
+    try {
+      const saved = await submitLog.mutateAsync(buildInput('draft'))
+      setLogId(saved.id)
+      return saved.id
+    } catch {
+      // useSubmitDailyLog already surfaced the reason via toast.
+      return null
+    }
   }
 
   return (
     <div className="space-y-5">
+      {/* Log date + live clock — this is the time the log will be stamped with */}
+      <div className="rounded-xl bg-surface-container p-5 inner-glow">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-label text-muted">Log Date</p>
+            <p className="mt-0.5 font-headline text-base font-semibold text-on-surface">
+              {formatDate(date, 'EEEE, dd MMM yyyy')}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-surface-container-high px-3 py-2">
+            <Clock className="h-4 w-4 shrink-0 text-primary" />
+            <span className="text-sm tabular-nums text-on-surface">
+              {now
+                ? `Submitting at ${format(now, 'h:mm:ss a')}, ${format(now, 'EEE dd MMM yyyy')}`
+                : 'Reading current time…'}
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Site Remarks */}
       <div className="rounded-xl bg-surface-container p-5 inner-glow">
-        <h3 className="mb-4 text-label text-text-muted">Site Remarks</h3>
+        <h3 className="mb-4 text-label text-muted">Site Remarks</h3>
         <div className="space-y-3">
           <Input
             label="Weather"
@@ -154,7 +211,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
       {/* Attendance */}
       <div className="rounded-xl bg-surface-container p-5 inner-glow">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-label text-text-muted">Attendance</h3>
+          <h3 className="text-label text-muted">Attendance</h3>
           <Button variant="ghost" size="sm" onClick={addAttendanceRow}>
             <Plus className="h-3.5 w-3.5" /> Add Row
           </Button>
@@ -187,7 +244,8 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
               {attendance.length > 1 && (
                 <button
                   onClick={() => removeAttendanceRow(idx)}
-                  className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
+                  aria-label="Remove attendance row"
+                  className="mb-0.5 flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-error/10 hover:text-error"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -200,7 +258,7 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
       {/* Work Entries */}
       <div className="rounded-xl bg-surface-container p-5 inner-glow">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-label text-text-muted">Work Entries</h3>
+          <h3 className="text-label text-muted">Work Entries</h3>
           <Button variant="ghost" size="sm" onClick={addWorkEntry}>
             <Plus className="h-3.5 w-3.5" /> Add Entry
           </Button>
@@ -240,7 +298,8 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
                   {workEntries.length > 1 && (
                     <button
                       onClick={() => removeWorkEntry(idx)}
-                      className="mb-0.5 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-error/10 hover:text-error"
+                      aria-label="Remove work entry"
+                      className="mb-0.5 flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-error/10 hover:text-error"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -257,6 +316,9 @@ export function DailyLogForm({ projectId, date, blocks, draft }: DailyLogFormPro
           })}
         </div>
       </div>
+
+      {/* Site Photos */}
+      <DailyLogPhotoUpload dailyLogId={logId} ensureDailyLogId={ensureDailyLogId} />
 
       {/* Actions */}
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

@@ -72,7 +72,7 @@ export default function ProjectsPage() {
               className={`relative shrink-0 px-4 py-2.5 text-sm font-medium transition-colors ${
                 statusFilter === value
                   ? 'text-primary'
-                  : 'text-text-muted hover:text-muted'
+                  : 'text-muted hover:text-muted'
               }`}
             >
               {label}

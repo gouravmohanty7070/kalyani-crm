@@ -5,6 +5,7 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { ProgressRing, ProgressBar } from '@/components/ui/ProgressRing'
 import { ProjectActions } from '@/components/projects/ProjectActions'
 import { TeamSection } from '@/components/projects/TeamSection'
+import { DocumentsSection } from '@/components/projects/DocumentsSection'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import { MapPin, Building2, Users, Calendar, Clock, IndianRupee, Layers } from 'lucide-react'
 import Link from 'next/link'
@@ -97,7 +98,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
       <div className="px-4 py-6 lg:px-8">
         {/* Breadcrumb */}
-        <nav className="mb-4 flex items-center gap-1.5 text-label text-text-muted">
+        <nav className="mb-4 flex items-center gap-1.5 text-label text-muted">
           <Link href="/projects" className="hover:text-primary transition-colors">Projects</Link>
           <span>/</span>
           <span className="text-muted">{project.name}</span>
@@ -113,13 +114,13 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
             <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted">
               {project.location && (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-text-muted" />
+                  <MapPin className="h-3.5 w-3.5 text-muted" />
                   {project.location}
                 </span>
               )}
               {project.client_name && (
                 <span className="flex items-center gap-1.5">
-                  <Building2 className="h-3.5 w-3.5 text-text-muted" />
+                  <Building2 className="h-3.5 w-3.5 text-muted" />
                   {project.client_name}
                 </span>
               )}
@@ -138,7 +139,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {/* Progress */}
           <div className="rounded-xl bg-surface-container p-4 inner-glow">
-            <p className="text-label text-text-muted">Progress</p>
+            <p className="text-label text-muted">Progress</p>
             <div className="mt-2 flex items-end gap-3">
               <span className="text-2xl font-bold text-on-surface">{Math.round(project.progress_pct)}%</span>
               <ProgressRing value={project.progress_pct} size={36} strokeWidth={3.5} showLabel={false} />
@@ -148,7 +149,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
           {/* Timeline */}
           <div className="rounded-xl bg-surface-container p-4 inner-glow">
-            <p className="text-label text-text-muted">Timeline</p>
+            <p className="text-label text-muted">Timeline</p>
             {timeline ? (
               <>
                 <p className={`mt-2 text-2xl font-bold ${timeline.color}`}>{timeline.value}</p>
@@ -161,7 +162,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
           {/* Budget */}
           <div className="rounded-xl bg-surface-container p-4 inner-glow">
-            <p className="text-label text-text-muted">Budget</p>
+            <p className="text-label text-muted">Budget</p>
             <p className="mt-2 text-2xl font-bold text-on-surface">
               {project.budget != null ? formatCurrency(project.budget) : '—'}
             </p>
@@ -172,7 +173,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
           {/* Scale */}
           <div className="rounded-xl bg-surface-container p-4 inner-glow">
-            <p className="text-label text-text-muted">Scale</p>
+            <p className="text-label text-muted">Scale</p>
             <p className="mt-2 text-2xl font-bold text-on-surface">{blocks.length}</p>
             <p className="mt-0.5 text-xs text-muted">
               {activeBlocks > 0 ? `${activeBlocks} active` : 'blocks'} &middot; {members.length} members
@@ -192,9 +193,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         <div className="mb-10">
           {blocks.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl bg-surface-container py-12 text-center inner-glow">
-              <Building2 className="mb-2 h-8 w-8 text-text-muted" />
+              <Building2 className="mb-2 h-8 w-8 text-muted" />
               <p className="text-sm font-medium text-on-surface">No blocks yet</p>
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="mt-1 text-xs text-muted">
                 Use the &quot;Add Block&quot; button above to get started.
               </p>
             </div>
@@ -240,21 +241,21 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                                   }`}
                                 />
                                 <span className="min-w-0 flex-1 truncate text-on-surface">{ms.name}</span>
-                                <span className="shrink-0 text-xs text-text-muted">{Math.round(ms.progress_pct)}%</span>
+                                <span className="shrink-0 text-xs text-muted">{Math.round(ms.progress_pct)}%</span>
                               </li>
                             ))}
                             {totalMilestones > 4 && (
-                              <li className="text-xs text-text-muted">+{totalMilestones - 4} more</li>
+                              <li className="text-xs text-muted">+{totalMilestones - 4} more</li>
                             )}
                           </ul>
                         ) : (
-                          <p className="text-xs text-text-muted">No milestones</p>
+                          <p className="text-xs text-muted">No milestones</p>
                         )}
                       </div>
 
                       {/* Bottom progress bar */}
                       <div className="px-4 pb-3">
-                        <div className="flex items-center justify-between text-xs text-text-muted">
+                        <div className="flex items-center justify-between text-xs text-muted">
                           <span>{completedMilestones}/{totalMilestones} complete</span>
                           <span className="font-medium text-on-surface">{Math.round(block.progress_pct)}%</span>
                         </div>
@@ -266,6 +267,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               })}
             </div>
           )}
+        </div>
+
+        {/* Documents */}
+        <div className="mb-10">
+          <DocumentsSection projectId={id} userProjectRole={userProjectRole} />
         </div>
 
         {/* Team Section */}

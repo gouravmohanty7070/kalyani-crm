@@ -1,7 +1,26 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import type { UpdateTables } from '@/types/database'
+
+/** Today in Asia/Kolkata as YYYY-MM-DD, matching the DB trigger's timezone. */
+function todayInIndia(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
+/**
+ * The daily_logs trigger raises a readable message for future-dated logs, but
+ * as a database exception it would otherwise surface as a generic 500.
+ */
+function dbErrorResponse(message: string) {
+  const isFutureDate = /dated in the future/i.test(message)
+  return NextResponse.json({ error: message }, { status: isFutureDate ? 400 : 500 })
+}
 
 const submitSchema = z.object({
   project_id: z.string().uuid(),
@@ -30,6 +49,75 @@ const patchSchema = z.object({
   status: z.enum(['draft', 'submitted', 'verified', 'approved']),
 })
 
+/**
+ * Resolves every profile name referenced by a log — submitter, verifier,
+ * approver, workflow actors and photo uploaders.
+ *
+ * The `profiles` SELECT policy only exposes your own row unless you are an
+ * owner or project manager, so these names have to be read with the service
+ * client. Access is gated on the caller being able to read the log itself,
+ * which RLS restricts to project members.
+ */
+export async function GET(request: NextRequest) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const parsed = z
+    .string()
+    .uuid()
+    .safeParse(request.nextUrl.searchParams.get('log_id') ?? '')
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'A valid log_id is required' }, { status: 400 })
+  }
+
+  const logId = parsed.data
+
+  const { data: log } = await supabase
+    .from('daily_logs')
+    .select('id, submitted_by, verified_by, approved_by')
+    .eq('id', logId)
+    .maybeSingle()
+
+  if (!log) return NextResponse.json({ error: 'Log not found' }, { status: 404 })
+
+  const service = await createServiceClient()
+
+  const [events, photos] = await Promise.all([
+    service.from('daily_log_events').select('actor_id').eq('daily_log_id', logId),
+    service.from('daily_log_photos').select('uploaded_by').eq('daily_log_id', logId),
+  ])
+
+  const ids = new Set<string>()
+  for (const id of [log.submitted_by, log.verified_by, log.approved_by]) {
+    if (id) ids.add(id)
+  }
+  for (const event of events.data ?? []) {
+    if (event.actor_id) ids.add(event.actor_id)
+  }
+  for (const photo of photos.data ?? []) {
+    ids.add(photo.uploaded_by)
+  }
+
+  const names: Record<string, string> = {}
+
+  if (ids.size > 0) {
+    const { data: profiles, error } = await service
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', [...ids])
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    for (const profile of profiles ?? []) {
+      names[profile.id] = profile.full_name.trim() || 'Unnamed user'
+    }
+  }
+
+  return NextResponse.json({ names })
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -41,6 +129,13 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     const msg = e instanceof z.ZodError ? e.errors.map((x) => x.message).join(', ') : 'Invalid input'
     return NextResponse.json({ error: msg }, { status: 400 })
+  }
+
+  if (body.log_date > todayInIndia()) {
+    return NextResponse.json(
+      { error: 'A daily log cannot be dated in the future. Pick today or an earlier date.' },
+      { status: 400 },
+    )
   }
 
   const { data: existing } = await supabase
@@ -70,7 +165,7 @@ export async function POST(request: NextRequest) {
       })
       .eq('id', existing.id)
 
-    if (logErr) return NextResponse.json({ error: logErr.message }, { status: 500 })
+    if (logErr) return dbErrorResponse(logErr.message)
 
     logId = existing.id
 
@@ -90,7 +185,7 @@ export async function POST(request: NextRequest) {
       .select('id')
       .single()
 
-    if (logErr) return NextResponse.json({ error: logErr.message }, { status: 500 })
+    if (logErr) return dbErrorResponse(logErr.message)
     logId = newLog.id
   }
 
@@ -171,7 +266,7 @@ export async function PATCH(request: NextRequest) {
     .update(updates)
     .eq('id', body.log_id)
 
-  if (updateErr) return NextResponse.json({ error: updateErr.message }, { status: 500 })
+  if (updateErr) return dbErrorResponse(updateErr.message)
 
   return NextResponse.json({ id: body.log_id, status: body.status })
 }

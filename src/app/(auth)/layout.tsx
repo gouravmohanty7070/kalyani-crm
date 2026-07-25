@@ -23,13 +23,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="flex items-center gap-3">
           <Image
             src="/logo.png"
-            alt="Kalyani CRM"
+            alt="Kalyani"
             width={36}
             height={36}
             className="rounded-lg"
           />
           <div>
-            <p className="font-headline text-sm font-bold text-primary">Kalyani CRM</p>
+            <p className="font-headline text-sm font-bold text-primary">Kalyani</p>
             <p className="text-xs text-muted">Construction Management</p>
           </div>
         </div>
@@ -40,7 +40,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="mb-6 flex justify-center">
             <Image
               src="/logo.png"
-              alt="Kalyani CRM"
+              alt="Kalyani - Construction Management"
               width={56}
               height={56}
               className="rounded-xl"

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { EditProjectModal, type ProjectForEdit } from './EditProjectModal'
 import { DeleteProjectDialog } from './DeleteProjectDialog'
 import { AddBlockModal } from './AddBlockModal'
+import { canCreateStructure } from '@/utils/permissions'
+import type { UserRole } from '@/types/roles'
 
 interface ProjectActionsProps {
   project: ProjectForEdit
@@ -20,16 +22,19 @@ export function ProjectActions({ project, userProjectRole, blockCount }: Project
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [addBlockOpen, setAddBlockOpen] = useState(false)
 
-  const canEdit =
-    userProjectRole === 'owner' || userProjectRole === 'project_manager'
-  const canDelete = userProjectRole === 'owner'
+  const role = userProjectRole as UserRole | null
 
-  if (!canEdit && !canDelete) return null
+  const canEdit = role === 'owner' || role === 'project_manager'
+  const canDelete = role === 'owner'
+  // Supervisors and site incharges may add blocks, but not edit or delete the project.
+  const canAddBlock = canCreateStructure(role)
+
+  if (!canEdit && !canDelete && !canAddBlock) return null
 
   return (
     <>
       <div className="flex items-center gap-2">
-        {canEdit && (
+        {canAddBlock && (
           <Button
             size="sm"
             onClick={() => setAddBlockOpen(true)}
