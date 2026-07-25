@@ -25,7 +25,7 @@ export function NotificationPanel({ anchorRef, open, onClose }: NotificationPane
       markAsRead.mutate({ ids: [notification.id] })
     }
     onClose()
-    router.push(getUrl(notification))
+    router.push(notificationHref(notification))
   }
 
   return (
@@ -77,11 +77,21 @@ export function NotificationPanel({ anchorRef, open, onClose }: NotificationPane
   )
 }
 
-function getUrl(notification: Notification): string {
+/** Where a notification should take you when tapped. Exported for QA. */
+export function notificationHref(notification: Notification): string {
   const meta = notification.metadata
   const projectId = typeof meta?.project_id === 'string' ? meta.project_id : notification.project_id
 
-  if (typeof meta?.daily_log_id === 'string') return '/daily-log'
+  // The daily-log page is keyed by project and date, so both have to travel
+  // with the link or it opens on an unrelated log.
+  if (typeof meta?.daily_log_id === 'string') {
+    const params = new URLSearchParams()
+    if (projectId) params.set('project_id', projectId)
+    if (typeof meta.log_date === 'string') params.set('date', meta.log_date)
+    const query = params.toString()
+    return query ? `/daily-log?${query}` : '/daily-log'
+  }
+
   if (meta?.material || meta?.qty) return '/inventory'
   if (projectId) return `/projects/${projectId}`
   return '/projects'

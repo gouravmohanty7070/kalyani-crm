@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { format } from 'date-fns'
+import { Suspense, useEffect, useState, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { ClipboardList, ChevronRight, CalendarX2 } from 'lucide-react'
 import { Topbar } from '@/components/layout/Topbar'
 import { Badge } from '@/components/ui/Badge'
@@ -15,7 +15,7 @@ import { useDailyLog, useDailyLogHistory } from '@/hooks/use-daily-logs'
 import { useUser } from '@/hooks/use-user'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
-import { formatDate } from '@/lib/utils'
+import { dateFromParam, formatDate, todayAtSite } from '@/lib/utils'
 
 const STATUS_VARIANT_MAP: Record<string, 'default' | 'pending' | 'ongoing' | 'completed'> = {
   draft: 'default',
@@ -24,15 +24,29 @@ const STATUS_VARIANT_MAP: Record<string, 'default' | 'pending' | 'ongoing' | 'co
   approved: 'completed',
 }
 
-export default function DailyLogPage() {
+function DailyLogPageContent() {
   const { user, role, isLoading: userLoading } = useUser()
   const { data: projects, isLoading: projectsLoading } = useProjects()
 
-  const [selectedProjectId, setSelectedProjectId] = useState('')
-  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'))
+  // A daily log can never be dated in the future — the database enforces this
+  // too, in the site's timezone rather than the browser's.
+  const today = todayAtSite()
 
-  // A daily log can never be dated in the future — the database enforces this too.
-  const today = format(new Date(), 'yyyy-MM-dd')
+  // Daily log notifications link here with the project and date they refer to.
+  const searchParams = useSearchParams()
+  const projectParam = searchParams.get('project_id')
+  const dateParam = searchParams.get('date')
+
+  const [selectedProjectId, setSelectedProjectId] = useState(projectParam ?? '')
+  const [selectedDate, setSelectedDate] = useState(() => dateFromParam(dateParam, today))
+
+  // The panel can navigate here while the page is already mounted, so follow
+  // the URL whenever it changes instead of only on first render.
+  useEffect(() => {
+    if (projectParam) setSelectedProjectId(projectParam)
+    if (dateParam) setSelectedDate(dateFromParam(dateParam, today))
+  }, [projectParam, dateParam, today])
+
   const isFutureDate = selectedDate > today
 
   const { data: log, isLoading: logLoading } = useDailyLog(selectedProjectId, selectedDate)
@@ -66,19 +80,7 @@ export default function DailyLogPage() {
 
   const isLoading = userLoading || projectsLoading
 
-  if (isLoading) {
-    return (
-      <>
-        <Topbar title="Daily Log" />
-        <div className="px-4 py-6 lg:px-8">
-          <div className="space-y-4">
-            <CardSkeleton />
-            <CardSkeleton />
-          </div>
-        </div>
-      </>
-    )
-  }
+  if (isLoading) return <DailyLogPageSkeleton />
 
   const projectOptions = (projects ?? []).map((p) => ({ value: p.id, label: p.name }))
 
@@ -221,5 +223,27 @@ export default function DailyLogPage() {
         )}
       </div>
     </>
+  )
+}
+
+function DailyLogPageSkeleton() {
+  return (
+    <>
+      <Topbar title="Daily Log" />
+      <div className="px-4 py-6 lg:px-8">
+        <div className="space-y-4">
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default function DailyLogPage() {
+  return (
+    <Suspense fallback={<DailyLogPageSkeleton />}>
+      <DailyLogPageContent />
+    </Suspense>
   )
 }

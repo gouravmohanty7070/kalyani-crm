@@ -2,16 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import type { UpdateTables } from '@/types/database'
-
-/** Today in Asia/Kolkata as YYYY-MM-DD, matching the DB trigger's timezone. */
-function todayInIndia(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-}
+import { todayAtSite } from '@/lib/utils'
 
 /**
  * The daily_logs trigger raises a readable message for future-dated logs, but
@@ -131,7 +122,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 400 })
   }
 
-  if (body.log_date > todayInIndia()) {
+  if (body.log_date > todayAtSite()) {
     return NextResponse.json(
       { error: 'A daily log cannot be dated in the future. Pick today or an earlier date.' },
       { status: 400 },
