@@ -24,6 +24,7 @@ import {
   useUploadAvatar,
   useRemoveAvatar,
 } from '@/hooks/use-profile'
+import { PushToggle } from '@/components/pwa/PushPrompt'
 import { ROLE_LABELS, ROLE_COLORS } from '@/constants/roles'
 import type { UserRole } from '@/types/roles'
 
@@ -172,6 +173,10 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         className="hidden"
         onChange={handleFile}
       />
+
+      <div className="mt-4 rounded-lg bg-surface-container-high px-3 py-2.5">
+        <PushToggle />
+      </div>
 
       {/* Editable details */}
       <div className="mt-6 space-y-4">

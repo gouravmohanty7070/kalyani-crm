@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { notificationHref } from '@/lib/notifications'
 import webpush from 'web-push'
 
 let vapidInitialized = false
@@ -15,6 +16,21 @@ function ensureVapid() {
   vapidInitialized = true
 }
 
+function isAuthorized(request: NextRequest): boolean {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader?.startsWith('Bearer ')) return false
+  const token = authHeader.slice('Bearer '.length)
+
+  // Prefer a dedicated webhook secret so the DB trigger never needs the
+  // service-role key. Fall back to the service role for scripts / admin use.
+  const webhookSecret = process.env.PUSH_WEBHOOK_SECRET
+  if (webhookSecret && token === webhookSecret) return true
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY && token === process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return true
+  }
+  return false
+}
+
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: NextRequest) {
@@ -24,12 +40,24 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Push not configured' }, { status: 503 })
   }
 
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { userId, title, body, url } = await request.json()
+  const body = await request.json()
+
+  // Accept either the flat payload from the DB trigger / scripts, or a
+  // notification row shape (Supabase Database Webhook).
+  const record = body.record ?? body
+  const userId: string | undefined = body.userId ?? record.recipient_id
+  const title: string | undefined = body.title ?? record.title
+  const text: string = body.body ?? record.body ?? ''
+  const url: string =
+    body.url ??
+    notificationHref({
+      project_id: record.project_id,
+      metadata: record.metadata ?? body.metadata ?? {},
+    })
 
   if (!userId || !title) {
     return NextResponse.json({ error: 'userId and title required' }, { status: 400 })
@@ -50,7 +78,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ sent: 0 })
   }
 
-  const payload = JSON.stringify({ title, body: body || '', url: url || '/projects' })
+  const payload = JSON.stringify({
+    title,
+    body: text,
+    url,
+    tag: record.id ? `notif-${record.id}` : undefined,
+  })
 
   const results = await Promise.allSettled(
     subscriptions.map((sub) =>
@@ -64,27 +97,33 @@ export async function POST(request: NextRequest) {
     ),
   )
 
-  const failed = results.filter((r) => r.status === 'rejected')
+  const failedIndexes: number[] = []
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') failedIndexes.push(i)
+  })
 
-  if (failed.length > 0) {
-    const expiredEndpoints = failed
-      .map((r, i) => {
-        const err = (r as PromiseRejectedResult).reason
+  if (failedIndexes.length > 0) {
+    const expiredEndpoints = failedIndexes
+      .map((i) => {
+        const err = (results[i] as PromiseRejectedResult).reason as { statusCode?: number }
         if (err?.statusCode === 410 || err?.statusCode === 404) {
           return subscriptions[i].endpoint
         }
         return null
       })
-      .filter(Boolean)
+      .filter(Boolean) as string[]
 
     if (expiredEndpoints.length > 0) {
       await supabase
         .from('push_subscriptions')
         .delete()
         .eq('user_id', userId)
-        .in('endpoint', expiredEndpoints as string[])
+        .in('endpoint', expiredEndpoints)
     }
   }
 
-  return NextResponse.json({ sent: results.length - failed.length, failed: failed.length })
+  return NextResponse.json({
+    sent: results.length - failedIndexes.length,
+    failed: failedIndexes.length,
+  })
 }

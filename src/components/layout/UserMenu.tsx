@@ -5,6 +5,7 @@ import { Camera, ChevronDown, LogOut, Phone, User as UserIcon } from 'lucide-rea
 import { Popover } from '@/components/ui/Popover'
 import { Avatar } from '@/components/ui/Avatar'
 import { ProfileModal } from '@/components/profile/ProfileModal'
+import { PushToggle } from '@/components/pwa/PushPrompt'
 import { useUser } from '@/hooks/use-user'
 import { ROLE_LABELS } from '@/constants/roles'
 
@@ -100,6 +101,9 @@ export function UserMenu() {
             <Camera className="h-4 w-4 shrink-0 text-muted" />
             {profile.avatar_url ? 'Change Photo' : 'Add Photo'}
           </button>
+          <div className="rounded-lg px-3 py-2">
+            <PushToggle />
+          </div>
         </nav>
 
         <div className="border-t border-[rgba(56,58,55,0.5)] p-1.5">

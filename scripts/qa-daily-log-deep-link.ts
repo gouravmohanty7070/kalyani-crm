@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { format } from 'date-fns'
 import { createClient } from '@supabase/supabase-js'
 import { dateFromParam, todayAtSite } from '../src/lib/utils'
-import { notificationHref } from '../src/components/notifications/NotificationPanel'
+import { notificationHref } from '../src/lib/notifications'
 import type { Notification } from '../src/hooks/use-notifications'
 
 // Prefer the dev project so QA never reads production. Override with

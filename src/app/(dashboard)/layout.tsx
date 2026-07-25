@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
+import { PushPrompt } from '@/components/pwa/PushPrompt'
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -31,6 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       <MobileNav />
       <InstallPrompt />
+      <PushPrompt />
     </div>
   )
 }

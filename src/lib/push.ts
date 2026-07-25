@@ -1,6 +1,6 @@
 'use client'
 
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -13,39 +13,55 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray
 }
 
+export function isPushSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window
+  )
+}
+
+/**
+ * Requests permission (if needed), creates a Web Push subscription, and saves
+ * it to the server so phone alerts can be delivered when the app is closed.
+ */
 export async function subscribeToPush(): Promise<boolean> {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    return false
-  }
+  if (!isPushSupported() || !VAPID_PUBLIC_KEY) return false
 
   try {
-    const registration = await navigator.serviceWorker.ready
-
-    const existing = await registration.pushManager.getSubscription()
-    if (existing) {
-      await saveSubscription(existing)
-      return true
+    // Must be called from a user gesture the first time; browsers ignore
+    // silent requestPermission() calls and leave permission at "default".
+    if (Notification.permission === 'default') {
+      const result = await Notification.requestPermission()
+      if (result !== 'granted') return false
+    } else if (Notification.permission !== 'granted') {
+      return false
     }
 
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY).buffer as ArrayBuffer,
-    })
+    const registration = await navigator.serviceWorker.ready
 
-    await saveSubscription(subscription)
-    return true
+    let subscription = await registration.pushManager.getSubscription()
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY).buffer as ArrayBuffer,
+      })
+    }
+
+    const saved = await saveSubscription(subscription)
+    return saved
   } catch {
     return false
   }
 }
 
 export async function unsubscribeFromPush(): Promise<boolean> {
-  if (!('serviceWorker' in navigator)) return false
+  if (!isPushSupported()) return false
 
   try {
     const registration = await navigator.serviceWorker.ready
     const subscription = await registration.pushManager.getSubscription()
-
     if (!subscription) return true
 
     await fetch('/api/push/subscribe', {
@@ -61,9 +77,11 @@ export async function unsubscribeFromPush(): Promise<boolean> {
   }
 }
 
-async function saveSubscription(subscription: PushSubscription): Promise<void> {
+async function saveSubscription(subscription: PushSubscription): Promise<boolean> {
   const json = subscription.toJSON()
-  await fetch('/api/push/subscribe', {
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false
+
+  const res = await fetch('/api/push/subscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -71,4 +89,5 @@ async function saveSubscription(subscription: PushSubscription): Promise<void> {
       keys: json.keys,
     }),
   })
+  return res.ok
 }

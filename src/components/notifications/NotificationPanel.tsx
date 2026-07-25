@@ -5,6 +5,7 @@ import { BellOff, CheckCheck } from 'lucide-react'
 import { Popover } from '@/components/ui/Popover'
 import { useNotifications, useMarkAsRead } from '@/hooks/use-notifications'
 import { NotificationItem } from './NotificationItem'
+import { notificationHref } from '@/lib/notifications'
 import type { Notification } from '@/hooks/use-notifications'
 
 interface NotificationPanelProps {
@@ -75,24 +76,4 @@ export function NotificationPanel({ anchorRef, open, onClose }: NotificationPane
       </div>
     </Popover>
   )
-}
-
-/** Where a notification should take you when tapped. Exported for QA. */
-export function notificationHref(notification: Notification): string {
-  const meta = notification.metadata
-  const projectId = typeof meta?.project_id === 'string' ? meta.project_id : notification.project_id
-
-  // The daily-log page is keyed by project and date, so both have to travel
-  // with the link or it opens on an unrelated log.
-  if (typeof meta?.daily_log_id === 'string') {
-    const params = new URLSearchParams()
-    if (projectId) params.set('project_id', projectId)
-    if (typeof meta.log_date === 'string') params.set('date', meta.log_date)
-    const query = params.toString()
-    return query ? `/daily-log?${query}` : '/daily-log'
-  }
-
-  if (meta?.material || meta?.qty) return '/inventory'
-  if (projectId) return `/projects/${projectId}`
-  return '/projects'
 }
