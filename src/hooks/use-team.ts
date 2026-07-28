@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { friendlyDbError } from '@/lib/db-errors'
 import type { Enums } from '@/types/database'
 
 export const TEAM_KEY = 'team'
@@ -132,7 +133,7 @@ export function useRemoveMember(projectId: string) {
   return useMutation({
     mutationFn: async (memberId: string) => {
       const { error } = await supabase.from('project_members').delete().eq('id', memberId)
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(friendlyDbError(error, 'Failed to remove member'))
     },
     onSuccess: () => {
       toast.success('Member removed')

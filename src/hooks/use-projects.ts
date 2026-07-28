@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
+import { friendlyDbError } from '@/lib/db-errors'
 import type { Project, Tables } from '@/types/index'
 import type { CreateProjectInput } from '@/lib/validations/project'
 
@@ -115,7 +116,7 @@ export function useDeleteProject() {
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('projects').delete().eq('id', id)
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(friendlyDbError(error, 'Failed to delete project'))
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PROJECTS_KEY] })

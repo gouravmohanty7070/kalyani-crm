@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { friendlyDbError } from '@/lib/db-errors'
 import { BLOCKS_KEY } from './use-blocks'
 import { PROJECTS_KEY } from './use-projects'
 
@@ -86,7 +87,7 @@ export function useDeleteMilestone() {
   return useMutation({
     mutationFn: async (milestoneId: string) => {
       const { error } = await supabase.from('milestones').delete().eq('id', milestoneId)
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(friendlyDbError(error, 'Failed to delete milestone'))
     },
     onSuccess: () => {
       toast.success('Milestone deleted')

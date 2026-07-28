@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { friendlyDbError } from '@/lib/db-errors'
 import { PROJECTS_KEY } from './use-projects'
 
 export const BLOCKS_KEY = 'blocks'
@@ -77,7 +78,7 @@ export function useDeleteBlock() {
   return useMutation({
     mutationFn: async (blockId: string) => {
       const { error } = await supabase.from('blocks').delete().eq('id', blockId)
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(friendlyDbError(error, 'Failed to delete block'))
     },
     onSuccess: () => {
       toast.success('Block deleted')

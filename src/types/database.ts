@@ -39,6 +39,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_config: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       attendance_records: {
         Row: {
           count: number
@@ -1010,6 +1028,20 @@ export type Database = {
           p_type: Database["public"]["Enums"]["notification_type"]
         }
         Returns: undefined
+      }
+      qa_storage_policies: {
+        Args: never
+        Returns: {
+          cmd: string
+          policyname: string
+          qual: string
+          roles: string
+          with_check: string
+        }[]
+      }
+      shares_project_with_current_user: {
+        Args: { p_user_id: string }
+        Returns: boolean
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }

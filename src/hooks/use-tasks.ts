@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
+import { friendlyDbError } from '@/lib/db-errors'
 import { BLOCKS_KEY } from './use-blocks'
 import { PROJECTS_KEY } from './use-projects'
 
@@ -125,7 +126,7 @@ export function useDeleteTask() {
   return useMutation({
     mutationFn: async (taskId: string) => {
       const { error } = await supabase.from('checklist_tasks').delete().eq('id', taskId)
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(friendlyDbError(error, 'Failed to delete task'))
     },
     onSuccess: () => {
       toast.success('Task deleted')
