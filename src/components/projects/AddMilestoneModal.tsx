@@ -8,9 +8,16 @@ import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
-const schema = z.object({
-  name: z.string().min(1, 'Name is required').max(100),
-})
+const schema = z
+  .object({
+    name: z.string().min(1, 'Name is required').max(100),
+    planned_start: z.string().optional().or(z.literal('')),
+    planned_end: z.string().optional().or(z.literal('')),
+  })
+  .refine((v) => !v.planned_start || !v.planned_end || v.planned_end >= v.planned_start, {
+    message: 'Target end cannot be before target start',
+    path: ['planned_end'],
+  })
 type FormValues = z.infer<typeof schema>
 
 interface AddMilestoneModalProps {
@@ -20,7 +27,12 @@ interface AddMilestoneModalProps {
   nextSortOrder: number
 }
 
-export function AddMilestoneModal({ isOpen, onClose, blockId, nextSortOrder }: AddMilestoneModalProps) {
+export function AddMilestoneModal({
+  isOpen,
+  onClose,
+  blockId,
+  nextSortOrder,
+}: AddMilestoneModalProps) {
   const createMilestone = useCreateMilestone()
 
   const {
@@ -30,7 +42,7 @@ export function AddMilestoneModal({ isOpen, onClose, blockId, nextSortOrder }: A
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '' },
+    defaultValues: { name: '', planned_start: '', planned_end: '' },
   })
 
   async function onSubmit(values: FormValues) {
@@ -38,6 +50,8 @@ export function AddMilestoneModal({ isOpen, onClose, blockId, nextSortOrder }: A
       blockId,
       name: values.name,
       sortOrder: nextSortOrder,
+      plannedStart: values.planned_start,
+      plannedEnd: values.planned_end,
     })
     reset()
     onClose()
@@ -75,6 +89,24 @@ export function AddMilestoneModal({ isOpen, onClose, blockId, nextSortOrder }: A
           error={errors.name?.message}
           {...register('name')}
         />
+
+        <div className="grid grid-cols-2 gap-3">
+          <Input
+            label="Target Start"
+            type="date"
+            error={errors.planned_start?.message}
+            {...register('planned_start')}
+          />
+          <Input
+            label="Target End"
+            type="date"
+            error={errors.planned_end?.message}
+            {...register('planned_end')}
+          />
+        </div>
+        <p className="text-xs text-muted">
+          Target dates are optional, but they are what the Analytics page uses to flag delays.
+        </p>
       </form>
     </Modal>
   )

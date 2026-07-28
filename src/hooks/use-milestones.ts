@@ -16,10 +16,14 @@ export function useCreateMilestone() {
       blockId,
       name,
       sortOrder,
+      plannedStart,
+      plannedEnd,
     }: {
       blockId: string
       name: string
       sortOrder: number
+      plannedStart?: string | null
+      plannedEnd?: string | null
     }) => {
       const { data, error } = await supabase
         .from('milestones')
@@ -28,6 +32,8 @@ export function useCreateMilestone() {
           name,
           sort_order: sortOrder,
           status: 'pending',
+          planned_start: plannedStart || null,
+          planned_end: plannedEnd || null,
         })
         .select()
         .single()
@@ -46,6 +52,47 @@ export function useCreateMilestone() {
   })
 }
 
+/**
+ * Target dates only. Kept separate from the create path because these get
+ * filled in later, once the schedule is agreed, and they are what the schedule
+ * variance reporting reads.
+ */
+export function useUpdateMilestoneDates() {
+  const queryClient = useQueryClient()
+  const supabase = createClient()
+
+  return useMutation({
+    mutationFn: async ({
+      milestoneId,
+      plannedStart,
+      plannedEnd,
+    }: {
+      milestoneId: string
+      plannedStart: string | null
+      plannedEnd: string | null
+    }) => {
+      if (plannedStart && plannedEnd && plannedEnd < plannedStart) {
+        throw new Error('Target end date cannot be before the target start date')
+      }
+
+      const { error } = await supabase
+        .from('milestones')
+        .update({ planned_start: plannedStart || null, planned_end: plannedEnd || null })
+        .eq('id', milestoneId)
+
+      if (error) throw new Error(friendlyDbError(error, 'Failed to save target dates'))
+    },
+    onSuccess: () => {
+      toast.success('Target dates saved')
+      queryClient.invalidateQueries({ queryKey: [BLOCKS_KEY] })
+      queryClient.invalidateQueries({ queryKey: [PROJECTS_KEY] })
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to save target dates')
+    },
+  })
+}
+
 export function useReorderMilestones() {
   const queryClient = useQueryClient()
   const supabase = createClient()
@@ -59,9 +106,7 @@ export function useReorderMilestones() {
       )
 
       const rejected = results.filter((r) => r.status === 'rejected').length
-      const failed = results.filter(
-        (r) => r.status === 'fulfilled' && r.value.error,
-      ).length
+      const failed = results.filter((r) => r.status === 'fulfilled' && r.value.error).length
 
       if (rejected + failed > 0) {
         throw new Error(

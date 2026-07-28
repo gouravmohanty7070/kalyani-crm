@@ -1,7 +1,10 @@
 import { ROLE_PERMISSIONS } from '@/constants/roles'
 import type { UserRole, PermissionKey } from '@/types/roles'
 
-export function hasPermission(role: UserRole | null | undefined, permission: PermissionKey): boolean {
+export function hasPermission(
+  role: UserRole | null | undefined,
+  permission: PermissionKey,
+): boolean {
   if (!role) return false
   return ROLE_PERMISSIONS[role][permission] ?? false
 }
@@ -81,6 +84,32 @@ export function canDeleteStructure(role: UserRole | null | undefined): boolean {
 /** Reordering milestones/tasks is a harmless presentation change. */
 export function canReorderStructure(role: UserRole | null | undefined): boolean {
   return canCreateStructure(role)
+}
+
+/**
+ * Setting milestone target dates. Site incharges are included because they own
+ * the site programme, even though they cannot rename or delete structure.
+ */
+export function canSetMilestoneTargets(role: UserRole | null | undefined): boolean {
+  if (!role) return false
+  return (
+    role === 'owner' ||
+    role === 'project_manager' ||
+    role === 'site_engineer' ||
+    role === 'site_incharge'
+  )
+}
+
+// ---------------------------------------------------------------
+// Analytics
+// ---------------------------------------------------------------
+
+/**
+ * Who sees figures across every project at once. Everyone else gets the same
+ * analytics scoped to the sites they actually work on.
+ */
+export function canViewPortfolioAnalytics(roles: (UserRole | null | undefined)[]): boolean {
+  return roles.some((role) => role === 'owner' || role === 'project_manager')
 }
 
 // ---------------------------------------------------------------

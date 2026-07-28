@@ -23,9 +23,15 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { ProgressRing, ProgressBar } from '@/components/ui/ProgressRing'
 import { TaskChecklistItem } from './TaskChecklistItem'
 import { AddTaskForm } from './AddTaskForm'
+import { MilestoneTargetDates } from './MilestoneTargetDates'
 import { useReorderTasks } from '@/hooks/use-tasks'
 import { useDeleteMilestone } from '@/hooks/use-milestones'
-import { canCreateStructure, canDeleteStructure, canReorderStructure } from '@/utils/permissions'
+import {
+  canCreateStructure,
+  canDeleteStructure,
+  canReorderStructure,
+  canSetMilestoneTargets,
+} from '@/utils/permissions'
 import type { UserRole } from '@/types/roles'
 import type { MilestoneRow } from '@/hooks/use-blocks'
 
@@ -52,6 +58,7 @@ export function MilestoneAccordion({
   const canAdd = canCreateStructure(role)
   const canRemove = canDeleteStructure(role)
   const canDrag = canReorderStructure(role)
+  const canSetTargets = canSetMilestoneTargets(role)
 
   const {
     attributes,
@@ -158,6 +165,16 @@ export function MilestoneAccordion({
           <div className="flex items-center gap-3 border-t border-[rgba(56,58,55,0.5)] px-4 py-3">
             <StatusBadge status={milestone.status} dot />
             <ProgressBar value={milestone.progress_pct} showLabel size="sm" className="flex-1" />
+          </div>
+
+          <div className="border-t border-[rgba(56,58,55,0.5)]">
+            <MilestoneTargetDates
+              milestoneId={milestone.id}
+              plannedStart={milestone.planned_start}
+              plannedEnd={milestone.planned_end}
+              status={milestone.status}
+              canEdit={canSetTargets}
+            />
           </div>
 
           <div className="bg-surface-container-high">
